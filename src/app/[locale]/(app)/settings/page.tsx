@@ -5,6 +5,7 @@ import { ChangePasswordForm } from "@/components/settings/ChangePasswordForm";
 import { SessionList, type SessionRow } from "@/components/settings/SessionList";
 import { TwoFactorManage } from "@/components/settings/TwoFactorManage";
 import { LocaleToggle } from "@/components/shell/LocaleToggle";
+import { ButtonLink } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { TagPill } from "@/components/ui/TagPill";
@@ -73,6 +74,16 @@ export default async function SettingsPage({ params }: LocaleParams) {
                 </li>
               ))}
             </ul>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader title={t("texts.title")} />
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <p className="text-sm text-text-secondary">{t("texts.description")}</p>
+            <ButtonLink href="/settings/texts" variant="secondary" size="sm">
+              {t("texts.open")}
+            </ButtonLink>
           </div>
         </Card>
 

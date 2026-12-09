@@ -2,6 +2,7 @@ import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
 import { writeAudit } from "@/lib/audit";
+import { assertKitsOpen, markKitsStale } from "@/modules/month/stale";
 import { parseCsv } from "@/lib/csv";
 import { ServiceError, type ServiceContext } from "@/lib/service";
 import { fromLocal, isPlainDate, type PlainDate } from "@/lib/time-zone";
@@ -437,12 +438,14 @@ export async function importClockify(ctx: ServiceContext, text: string, input: I
         updatedAt: now,
       };
     });
+    await assertKitsOpen(tx, values);
     const ids: string[] = [];
     for (let i = 0; i < values.length; i += 500) {
       const inserted = await tx.insert(timeEntries).values(values.slice(i, i + 500)).returning({ id: timeEntries.id });
       ids.push(...inserted.map((r) => r.id));
     }
 
+    await markKitsStale(tx, ctx, values);
     await writeAudit(tx, ctx.actor, {
       action: "import",
       entity: "time_entry",

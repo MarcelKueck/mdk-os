@@ -89,11 +89,13 @@ pnpm exec playwright install chromium
 | `SETUP_TOKEN`        | until setup       | Asked for on the setup page in production; remove it afterwards         |
 | `CRON_SECRET`        | for cron          | Bearer token for `/api/cron/morning` and `/api/cron/evening`            |
 | `AUTH_IP_HEADER`     | no                | Header with the client IP for login rate limits (Vercel: `x-real-ip`)   |
+| `ANTHROPIC_API_KEY`  | for AI texts      | Claude API key for the invoice descriptions                             |
+| `AI_MODEL`           | for AI texts      | Claude model ID; the model field on the settings page overrides it      |
 | `DATABASE_POOL_MAX`  | no                | Connections per server process, default 5                              |
 | `TEST_DATABASE_URL`  | tests             | Database for Vitest, name ends in `_test`                               |
 | `E2E_DATABASE_URL`   | tests             | Database for Playwright, name ends in `_e2e`                            |
 
-API keys for Lexware, Claude and email arrive with later phases and stay in environment variables. The settings page shows only whether each is set.
+Keys stay in environment variables, never in the database. The settings page shows only whether each is set. Email and Lexware arrive with phases 3 and 4.
 
 ## Time tracking
 
@@ -103,6 +105,18 @@ API keys for Lexware, Claude and email arrive with later phases and stay in envi
 - **Dates**: type `9.12.`, `9.12.26` or `0912`, or pick from the calendar. Its weeks start on Monday (setting `timer.weekStartsOn`), whatever language the browser has. In the calendar, arrow keys move by a day or a week, Page Up and Page Down by a month; in the field, arrow up and down step a day and Alt+arrow down opens the calendar.
 - **CSV export**: "CSV-Export" on the Zeiten page downloads the entries of the current filter. German exports use `;` and decimal commas for Excel, English ones `,` and decimal points; both are UTF-8 with a byte order mark.
 - **Moving from Clockify**: in Clockify, open Reports → Detailed, choose the whole period and export as CSV. Then use "Clockify-Import" on the Zeiten page: it matches clients and projects by name, offers to create the missing ones, and skips entries that already exist, so importing the same file twice is safe.
+
+## Month-end
+
+- **Month page**: "Monat" lists the months; `/de/monat/2026-12` shows the hours summary, the checks and one invoice kit per client with billable hours. A project row opens its entries.
+- **Hours**: "Erfasst" is the exact sum, "Abgerechnet" applies the client's rounding rule once per project and month. Net, VAT and gross per client are computed the way Lexware computes them: each line rounded, VAT on the sum per rate.
+- **Checks**: a running timer, entries without project or description, overlaps and projects without a rate. Each links to its fix.
+- **Invoice kit**: the bricks follow the Lexware Office invoice form. Every value has its own copy button and a check mark once copied; the progress stays on the device until reset. Numbers copy the way Lexware expects (`21`, `80,00`). The control box shows the totals Lexware must display: if they differ, something was pasted wrong. "Alles als Text kopieren" is the fallback.
+- **Editing**: every text is edited in place (Ctrl+Enter saves, Escape discards). An edited brick is locked, so "Neu erzeugen" and the AI leave it alone until the edit is taken back. The language switch per kit starts from the client's invoice language.
+- **AI descriptions**: with `ANTHROPIC_API_KEY` and a model, each position's description is written from the month's entries, weighted by time, with the project's scope note and last month's text as style reference. It never mentions hours, amounts or anything not in the entries. Without AI, or when a call fails, the description is the project's scope note and "Mit KI schreiben" tries again. Requests opt into the API's server-side fallback: a request the model declines on policy grounds is retried on a fallback model in the same call.
+- **Invoiced**: create the invoice in Lexware, enter its number (for example `RE0006`) and mark the kit as invoiced. The client's entries of that month become billed and locked, the kit is frozen, and new or moved entries in that client-month are refused. "Abrechnung aufheben" undoes it, for a cancelled invoice, and is logged.
+- **Stale**: entries changed after the kit was created mark it as stale. Hours and amounts follow the entries on their own; "Neu erzeugen" rewrites the AI descriptions.
+- **Texts**: Einstellungen → Rechnungstexte edits the fixed texts per language, with overrides per client or project. Placeholders: `{monat}`, `{jahr}`, `{zeitraum_von}`, `{zeitraum_bis}`, `{faellig_am}`, `{zahlungsziel}`, `{anrede}`, `{rechnungsnummer}`, `{projekt}` and, in the position description, `{schwerpunkte}` for the AI text. The editor shows which placeholders each text takes.
 
 ## Deployment
 

@@ -1,27 +1,36 @@
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Db } from "@/db/client";
+import type { DbOrTx } from "@/db/client";
 import { writeAudit } from "@/lib/audit";
 import { ServiceError, type ServiceContext } from "@/lib/service";
 import { settings } from "./schema";
 
 /**
  * Typed settings with the defaults from the plan. A key without a row in the
- * settings table uses its default. Phase 0 and 1 read the ones they need; the
- * settings page that edits all of them arrives in phase 3.
+ * settings table uses its default. The settings page edits all of them.
  */
 const definitions = {
   "monthEnd.sendEmail": { schema: z.boolean(), default: true },
   "monthEnd.recipient": { schema: z.email(), default: "marcel@marcelkueck.dev" },
+  /** Day of the following month the summary goes out, in the morning run (07:00). */
+  "monthEnd.sendDay": { schema: z.number().int().min(1).max(28), default: 1 },
   "monthEnd.includeInvoiceTexts": { schema: z.boolean(), default: false },
   "monthEnd.attachCsv": { schema: z.boolean(), default: true },
+  /** Language of emails and other messages sent without a page, such as the month-end summary. */
+  "language.interface": { schema: z.enum(["de", "en"]), default: "de" },
   "language.defaultInvoiceLanguage": { schema: z.enum(["de", "en"]), default: "de" },
+  "invoicing.invoiceDate": { schema: z.enum(["first_of_next_month", "last_of_month"]), default: "first_of_next_month" },
   "invoicing.paymentTermDays": { schema: z.number().int().min(0).max(365), default: 14 },
   /** Decimal string, never a float. */
   "invoicing.vatRatePercent": { schema: z.string().regex(/^\d{1,2}(\.\d{1,2})?$/), default: "19" },
   "invoicing.roundingRule": { schema: z.enum(["none", "up_15", "up_30", "up_60"]), default: "up_15" },
   "invoicing.unitLabelDe": { schema: z.string().min(1).max(40), default: "Stunde" },
   "invoicing.unitLabelEn": { schema: z.string().min(1).max(40), default: "hour" },
+  "ai.autoGenerate": { schema: z.boolean(), default: true },
+  /** Claude model ID. Empty: the AI_MODEL environment variable set at deploy. */
+  "ai.model": { schema: z.string().trim().max(100), default: "" },
+  /** Extra guidance for the invoice descriptions, e.g. preferred terms. */
+  "ai.styleNotes": { schema: z.string().trim().max(2000), default: "" },
   "timer.forgottenAfterHours": { schema: z.number().int().min(1).max(48), default: 10 },
   /** 1 = Monday, 0 = Sunday. */
   "timer.weekStartsOn": { schema: z.union([z.literal(1), z.literal(0)]), default: 1 },
@@ -45,7 +54,7 @@ function parseValue<K extends SettingKey>(key: K, raw: unknown): SettingValue<K>
 }
 
 /** All settings, stored values over defaults. Invalid stored values fall back to the default. */
-export async function getSettings(db: Db): Promise<Settings> {
+export async function getSettings(db: DbOrTx): Promise<Settings> {
   const rows = await db.select().from(settings);
   const values = defaultSettings();
   for (const row of rows) {
@@ -58,7 +67,7 @@ export async function getSettings(db: Db): Promise<Settings> {
   return values;
 }
 
-export async function getSetting<K extends SettingKey>(db: Db, key: K): Promise<SettingValue<K>> {
+export async function getSetting<K extends SettingKey>(db: DbOrTx, key: K): Promise<SettingValue<K>> {
   const [row] = await db.select().from(settings).where(eq(settings.key, key));
   if (!row) return definitions[key].default as SettingValue<K>;
   return parseValue(key, row.value) ?? (definitions[key].default as SettingValue<K>);

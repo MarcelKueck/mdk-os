@@ -188,6 +188,14 @@ export function periodOf(date: PlainDate): Period {
   return date.slice(0, 7);
 }
 
+/** The month `months` after (or before, when negative) a month: "2026-12" + 1 → "2027-01". */
+export function addPeriods(period: Period, months: number): Period {
+  if (!isPeriod(period)) throw new RangeError(`Invalid period: ${period}`);
+  const [y, m] = period.split("-").map(Number) as [number, number];
+  const index = y * 12 + (m - 1) + months;
+  return `${pad(Math.floor(index / 12), 4)}-${pad((index % 12) + 1)}`;
+}
+
 /** First and last calendar day of a month (both inclusive). */
 export function periodRange(period: Period): { from: PlainDate; to: PlainDate } {
   if (!isPeriod(period)) throw new RangeError(`Invalid period: ${period}`);

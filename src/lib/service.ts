@@ -37,6 +37,8 @@ export const SERVICE_ERROR_CODES = [
   "IN_USE",
   "TIMER_RUNNING",
   "NO_TIMER_RUNNING",
+  "AI_NOT_CONFIGURED",
+  "AI_FAILED",
 ] as const;
 export type ServiceErrorCode = (typeof SERVICE_ERROR_CODES)[number];
 

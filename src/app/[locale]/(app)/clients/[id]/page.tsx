@@ -17,6 +17,8 @@ import { periodOf, periodRange, today } from "@/lib/time-zone";
 import { Contacts } from "@/modules/crm/components/Contacts";
 import { ClientActions, NewProjectButton } from "@/modules/crm/components/CrmActions";
 import { effectiveColor, effectiveRate, getClient, listClients } from "@/modules/crm/service";
+import { monthLabel } from "@/modules/month/format";
+import { listClientKits } from "@/modules/month/service";
 import { formatDuration } from "@/modules/time/duration";
 import { trackedMinutes, trackedMinutesBy } from "@/modules/time/service";
 
@@ -45,13 +47,15 @@ export default async function ClientPage({ params }: Props) {
   const date = today();
   const month = periodRange(periodOf(date));
   const year = { from: `${date.slice(0, 4)}-01-01`, to: `${date.slice(0, 4)}-12-31` };
-  const [monthTotals, yearTotals, projectMinutes, settings, clientChoices] = await Promise.all([
+  const [monthTotals, yearTotals, projectMinutes, settings, clientChoices, kits] = await Promise.all([
     trackedMinutes(db, { clientId: id, ...month }),
     trackedMinutes(db, { clientId: id, ...year }),
     trackedMinutesBy(db, "project"),
     getSettings(db),
     listClients(db, { includeArchived: true }),
+    listClientKits(db, id),
   ]);
+  const tk = await getTranslations("kit");
   const defaults = {
     paymentTermDays: settings["invoicing.paymentTermDays"],
     roundingRule: settings["invoicing.roundingRule"],
@@ -169,6 +173,33 @@ export default async function ClientPage({ params }: Props) {
         <Card>
           <CardHeader title={t("detail.contacts")} />
           <Contacts clientId={client.id} contacts={contacts} />
+        </Card>
+
+        <Card className="lg:col-span-3">
+          <CardHeader title={t("detail.invoices")} />
+          {kits.length === 0 ? (
+            <p className="px-5 py-4 text-sm text-text-tertiary">{t("detail.noInvoices")}</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {kits.map((kit) => (
+                <li key={kit.id}>
+                  <Link
+                    href={{ pathname: "/month/[period]", params: { period: kit.period } }}
+                    className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-bg-tertiary/50"
+                  >
+                    <span className="min-w-0 flex-1 truncate font-medium">{monthLabel(kit.period, locale)}</span>
+                    {kit.stale && kit.status !== "invoiced" ? <TagPill tone="warning">{tk("stale")}</TagPill> : null}
+                    <TagPill tone={kit.status === "invoiced" ? "success" : kit.status === "ready" ? "info" : "default"}>
+                      {kit.status === "invoiced" && kit.invoiceNumber ? kit.invoiceNumber : tk(`status.${kit.status}`)}
+                    </TagPill>
+                    <span className="num w-28 text-right text-text-secondary">
+                      {kit.status === "invoiced" && kit.totalGross ? formatMoney(kit.totalGross, locale) : <NoValue />}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
 
         <Card className="lg:col-span-3">

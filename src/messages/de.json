@@ -39,7 +39,9 @@
     "LOCKED": "Gesperrt, weil der Monat bereits abgerechnet ist.",
     "IN_USE": "Wird noch verwendet und kann nicht gelöscht werden.",
     "TIMER_RUNNING": "Es läuft bereits ein Timer.",
-    "NO_TIMER_RUNNING": "Es läuft kein Timer."
+    "NO_TIMER_RUNNING": "Es läuft kein Timer.",
+    "AI_NOT_CONFIGURED": "Die KI ist nicht eingerichtet: Es fehlt der API-Schlüssel oder das Modell.",
+    "AI_FAILED": "Die KI-Beschreibung konnte nicht erstellt werden. Bitte versuche es noch einmal."
   },
   "auth": {
     "brand": "Engineering OS",
@@ -216,7 +218,9 @@
       "projects": "Projekte",
       "noProjects": "Noch keine Projekte.",
       "contacts": "Kontakte",
-      "noNotes": "Keine Notizen."
+      "noNotes": "Keine Notizen.",
+      "invoices": "Rechnungen",
+      "noInvoices": "Noch keine Rechnungen."
     },
     "fields": {
       "name": "Name",
@@ -353,7 +357,7 @@
     "metaTitle": "Einstellungen",
     "label": "System",
     "title": "Einstellungen",
-    "later": "Monatsabschluss, Rechnungen, Textvorlagen und KI folgen mit den nächsten Phasen.",
+    "later": "Monatsabschluss-E-Mail, Rechnungseinstellungen und die KI-Einstellungen folgen mit der nächsten Phase.",
     "account": {
       "title": "Konto",
       "name": "Name",
@@ -398,6 +402,11 @@
       "email": "E-Mail (SMTP)",
       "connected": "Verbunden",
       "notConnected": "Nicht verbunden"
+    },
+    "texts": {
+      "title": "Rechnungstexte",
+      "description": "Einleitung, Zahlungsbedingung, Schlusstext, Steuerhinweise und die E-Mail an den Kunden, auf Deutsch und Englisch.",
+      "open": "Texte bearbeiten"
     }
   },
   "notFound": {
@@ -543,6 +552,250 @@
       "phone": "Telefon",
       "isBillingContact": "Ansprechpartner für Rechnungen",
       "isBillingContactHint": "Wird in der Rechnungs-E-Mail angesprochen. Pro Kunde gibt es einen."
+    }
+  },
+  "month": {
+    "metaTitle": "Monat",
+    "label": "Monatsabschluss",
+    "overviewTitle": "Monate",
+    "allMonths": "Alle Monate",
+    "previous": "Vormonat",
+    "next": "Nächster Monat",
+    "emptyTitle": "Keine Einträge in diesem Monat",
+    "emptyBody": "Sobald Zeiten erfasst sind, stehen hier die Stundenübersicht und die Rechnungen.",
+    "emailedAt": "Zusammenfassung versendet am {date}",
+    "generateAll": "{count, plural, one {# Rechnung erstellen} other {# Rechnungen erstellen}}",
+    "generating": "Erstellt …",
+    "generated": "{count, plural, =0 {Keine neue Rechnung erstellt.} one {Rechnung erstellt.} other {# Rechnungen erstellt.}}",
+    "skippedMissingRate": "Ohne Stundensatz übersprungen: {clients}.",
+    "createKit": "Rechnung erstellen",
+    "status": {
+      "open": "Offen",
+      "sent": "Versendet",
+      "closed": "Abgeschlossen"
+    },
+    "stats": {
+      "tracked": "Abrechenbar erfasst",
+      "billed": "Abgerechnet, gerundet",
+      "net": "Netto",
+      "gross": "Brutto {amount}",
+      "incomplete": "Unvollständig: ein Stundensatz fehlt",
+      "nonBillable": "Nicht abrechenbar"
+    },
+    "summary": {
+      "title": "Stundenübersicht",
+      "empty": "Keine Einträge in diesem Monat.",
+      "project": "Projekt",
+      "entries": "Einträge",
+      "tracked": "Erfasst",
+      "billed": "Abgerechnet",
+      "rate": "Satz (€)",
+      "net": "Netto",
+      "noRate": "Kein Satz",
+      "netLabel": "Netto",
+      "vatLabel": "USt",
+      "grossLabel": "Brutto",
+      "incomplete": "Ohne Stundensatz keine Beträge",
+      "incompleteTotal": "ohne Kunden mit fehlendem Satz",
+      "total": "Gesamt",
+      "nonBillable": "Nicht abrechenbar",
+      "noProject": "Ohne Projekt",
+      "entryCount": "{count, plural, one {# Eintrag} other {# Einträge}}"
+    },
+    "checks": {
+      "title": "Prüfungen",
+      "count": "{count, plural, one {# offener Punkt} other {# offene Punkte}}",
+      "ok": "Alles in Ordnung: keine offenen Punkte.",
+      "runningTimer": "Ein Timer läuft",
+      "runningTimerHint": "Gestartet {start}. Stoppe ihn, bevor du den Monat abrechnest.",
+      "openTime": "Zum Timer",
+      "noProject": "Einträge ohne Projekt",
+      "noProjectHint": "Sie erscheinen auf keiner Rechnung. Ordne sie einem Projekt zu.",
+      "noDescription": "Einträge ohne Beschreibung",
+      "noDescriptionHint": "Die KI-Beschreibung baut auf den Beschreibungen der Einträge auf.",
+      "overlaps": "Überschneidungen",
+      "overlapsHint": "Diese Einträge überlappen sich. Vielleicht wurde etwas doppelt erfasst.",
+      "missingRate": "Projekte ohne Stundensatz",
+      "missingRateHint": "Ohne Satz gibt es keine Beträge. Trage ihn beim Projekt oder beim Kunden ein."
+    },
+    "kits": {
+      "title": "Rechnungen",
+      "aiOff": "KI nicht eingerichtet: Die Beschreibungen kommen aus den Projekten.",
+      "withoutKit": "Noch ohne Rechnung",
+      "missingRate": "Satz fehlt",
+      "none": "Keine abrechenbaren Stunden in diesem Monat."
+    },
+    "overview": {
+      "month": "Monat",
+      "billable": "Abrechenbar",
+      "net": "Netto",
+      "invoices": "Rechnungen",
+      "current": "Aktuell",
+      "invoiced": "{invoiced} von {kits} abgerechnet",
+      "noKits": "Noch keine Rechnungen",
+      "stale": "{count} veraltet"
+    }
+  },
+  "kit": {
+    "status": {
+      "draft": "Entwurf",
+      "ready": "Bereit",
+      "invoiced": "Abgerechnet"
+    },
+    "stale": "Veraltet",
+    "staleNotice": "Seit der Erstellung haben sich Einträge geändert. Stunden und Beträge sind aktuell, die KI-Beschreibungen vielleicht nicht mehr.",
+    "missingRate": "Für ein Projekt fehlt der Stundensatz. Ohne ihn gibt es keine Beträge.",
+    "invoicedAs": "Abgerechnet als {number} am {date}. Die Einträge sind gesperrt.",
+    "language": "Sprache der Rechnung",
+    "progress": "{done} von {total} Werten kopiert",
+    "resetProgress": "Häkchen zurücksetzen",
+    "position": "Position {number}",
+    "bricks": {
+      "customer": "Kunde",
+      "invoiceDate": "Rechnungsdatum",
+      "servicePeriod": "Leistungszeitraum",
+      "introduction": "Einleitungstext",
+      "positionTitle": "Bezeichnung",
+      "positionDescription": "Beschreibung",
+      "positionQuantity": "Menge, Preis, USt",
+      "paymentTerms": "Zahlungsbedingung",
+      "closingText": "Schlusstext",
+      "projectNote": "Schlusstext: Projekthinweis",
+      "taxNote": "Schlusstext: Steuerhinweis",
+      "controlTotals": "Kontrollsummen",
+      "emailSubject": "E-Mail: Betreff",
+      "emailBody": "E-Mail: Text"
+    },
+    "fields": {
+      "name": "Name",
+      "customerNumber": "Kundennr.",
+      "date": "Datum",
+      "from": "Von",
+      "to": "Bis",
+      "quantity": "Menge",
+      "unit": "Einheit",
+      "unitPrice": "Einzelpreis",
+      "vatRate": "USt",
+      "net": "Netto",
+      "vat": "USt",
+      "gross": "Brutto"
+    },
+    "sources": {
+      "fixed": "Vorlage",
+      "computed": "Berechnet",
+      "ai": "KI",
+      "edited": "Bearbeitet"
+    },
+    "copy": "{label} kopieren",
+    "copiedLabel": "{label} kopiert",
+    "copyAll": "Alles als Text kopieren",
+    "copiedAll": "Die ganze Rechnung ist als Text in der Zwischenablage.",
+    "copyFailed": "Kopieren ging nicht. Bitte markiere den Text von Hand.",
+    "edit": "{label} bearbeiten",
+    "reset": "{label}: Bearbeitung zurücknehmen",
+    "empty": "Leer",
+    "emptyDescription": "Keine Beschreibung. Ergänze sie oder lass sie von der KI schreiben.",
+    "entries": "{count, plural, one {# Eintrag} other {# Einträge}} · {hours} h",
+    "writeAi": "Mit KI schreiben",
+    "rewriteAi": "Neu schreiben",
+    "writing": "Schreibt …",
+    "aiWritten": "Beschreibung geschrieben.",
+    "controlHint": "Diese Summen muss Lexware anzeigen. Weichen sie ab, wurde etwas falsch eingefügt.",
+    "regenerate": "Neu erzeugen",
+    "working": "Läuft …",
+    "regenerated": "Rechnung neu erzeugt.",
+    "created": "Rechnung erstellt.",
+    "ai": {
+      "notConfigured": "KI nicht eingerichtet: Die Beschreibung kommt aus dem Projekt.",
+      "disabled": "Automatische KI-Beschreibungen sind ausgeschaltet.",
+      "failed": "{count, plural, one {Eine KI-Beschreibung ging nicht,} other {# KI-Beschreibungen gingen nicht,}} dort steht die Leistungsbeschreibung des Projekts."
+    },
+    "invoice": {
+      "label": "Rechnungsnummer aus Lexware",
+      "placeholder": "RE0006",
+      "submit": "Als abgerechnet markieren",
+      "hint": "Danach sind die Einträge des Kunden in diesem Monat abgerechnet und gesperrt.",
+      "done": "Als {number} abgerechnet.",
+      "numberTaken": "Diese Rechnungsnummer ist schon vergeben.",
+      "numberRequired": "Bitte gib die Rechnungsnummer ein.",
+      "timerRunning": "In diesem Monat läuft noch ein Timer. Stoppe ihn zuerst."
+    },
+    "unlock": {
+      "button": "Abrechnung aufheben",
+      "title": "Abrechnung aufheben?",
+      "body": "Nur nötig, wenn die Rechnung storniert wurde. Die Einträge werden entsperrt und gelten nicht mehr als abgerechnet, die Rechnung folgt wieder den Einträgen. Der Vorgang wird protokolliert.",
+      "confirm": "Aufheben"
+    },
+    "delete": {
+      "button": "Verwerfen",
+      "title": "Rechnung verwerfen?",
+      "body": "Bearbeitete Texte und KI-Beschreibungen gehen verloren. Die Einträge bleiben, wie sie sind.",
+      "confirm": "Verwerfen"
+    }
+  },
+  "templates": {
+    "metaTitle": "Textvorlagen",
+    "label": "Einstellungen",
+    "title": "Textvorlagen",
+    "intro": "Die festen Texte der Rechnung, auf Deutsch und Englisch. Ein Kunde oder ein Projekt kann jeden Text überschreiben. Änderungen gelten für alle Rechnungen, die noch nicht abgerechnet sind.",
+    "back": "Zurück zu den Einstellungen",
+    "globalTitle": "Standardtexte",
+    "placeholders": "Platzhalter:",
+    "custom": "Angepasst",
+    "standard": "Standard",
+    "save": "Speichern",
+    "saving": "Speichert …",
+    "saved": "Text gespeichert.",
+    "removed": "Text zurückgesetzt.",
+    "discard": "Verwerfen",
+    "restoreDefault": "Standard wiederherstellen",
+    "keys": {
+      "introduction": {
+        "title": "Einleitungstext",
+        "hint": "Steht über den Positionen."
+      },
+      "positionDescription": {
+        "title": "Positionsbeschreibung",
+        "hint": "Rahmen für die Beschreibung jeder Position. Die KI liefert nur die Schwerpunkte. Ohne KI-Text steht dort die Leistungsbeschreibung des Projekts."
+      },
+      "paymentTerms": {
+        "title": "Zahlungsbedingung",
+        "hint": "Das Zahlungsziel kommt vom Kunden, sonst aus den Einstellungen."
+      },
+      "closingText": {
+        "title": "Schlusstext",
+        "hint": "Fällig am: Rechnungsdatum plus Zahlungsziel."
+      },
+      "taxNoteEu": {
+        "title": "Steuerhinweis EU",
+        "hint": "Nur für Kunden in der EU mit Reverse Charge. Vor der ersten solchen Rechnung mit der Steuerberatung abstimmen."
+      },
+      "taxNoteThirdCountry": {
+        "title": "Steuerhinweis Drittland",
+        "hint": "Nur für Kunden außerhalb der EU. Vor der ersten solchen Rechnung mit der Steuerberatung abstimmen."
+      },
+      "emailSubject": {
+        "title": "E-Mail: Betreff",
+        "hint": "Für die E-Mail, mit der die Rechnung verschickt wird."
+      },
+      "emailBody": {
+        "title": "E-Mail: Text",
+        "hint": "Die Anrede kommt vom Rechnungskontakt des Kunden."
+      }
+    },
+    "overrides": {
+      "title": "Für einzelne Kunden und Projekte",
+      "empty": "Noch keine. Ein Projekttext geht dem Kundentext vor, der Kundentext dem Standard.",
+      "unknown": "Unbekannt",
+      "add": "Text für einen Kunden oder ein Projekt",
+      "scope": "Gilt für",
+      "clients": "Kunden",
+      "projects": "Projekte",
+      "text": "Text",
+      "language": "Sprache",
+      "body": "Inhalt",
+      "create": "Anlegen",
+      "remove": "Überschreibung entfernen"
     }
   }
 }

@@ -39,7 +39,9 @@
     "LOCKED": "Locked because the month has already been invoiced.",
     "IN_USE": "Still in use and can't be deleted.",
     "TIMER_RUNNING": "A timer is already running.",
-    "NO_TIMER_RUNNING": "No timer is running."
+    "NO_TIMER_RUNNING": "No timer is running.",
+    "AI_NOT_CONFIGURED": "AI is not set up: the API key or the model is missing.",
+    "AI_FAILED": "The AI description could not be written. Please try again."
   },
   "auth": {
     "brand": "Engineering OS",
@@ -216,7 +218,9 @@
       "projects": "Projects",
       "noProjects": "No projects yet.",
       "contacts": "Contacts",
-      "noNotes": "No notes."
+      "noNotes": "No notes.",
+      "invoices": "Invoices",
+      "noInvoices": "No invoices yet."
     },
     "fields": {
       "name": "Name",
@@ -353,7 +357,7 @@
     "metaTitle": "Settings",
     "label": "System",
     "title": "Settings",
-    "later": "Month-end, invoicing, text templates and AI follow with the next phases.",
+    "later": "The month-end email, invoicing settings and AI settings follow with the next phase.",
     "account": {
       "title": "Account",
       "name": "Name",
@@ -398,6 +402,11 @@
       "email": "Email (SMTP)",
       "connected": "Connected",
       "notConnected": "Not connected"
+    },
+    "texts": {
+      "title": "Invoice texts",
+      "description": "Introduction, payment terms, closing text, tax notes and the email to the client, in German and English.",
+      "open": "Edit texts"
     }
   },
   "notFound": {
@@ -543,6 +552,250 @@
       "phone": "Phone",
       "isBillingContact": "Contact for invoices",
       "isBillingContactHint": "Addressed in the invoice email. One per client."
+    }
+  },
+  "month": {
+    "metaTitle": "Month",
+    "label": "Month-end",
+    "overviewTitle": "Months",
+    "allMonths": "All months",
+    "previous": "Previous month",
+    "next": "Next month",
+    "emptyTitle": "No entries this month",
+    "emptyBody": "Once time is tracked, the hours summary and the invoices appear here.",
+    "emailedAt": "Summary sent on {date}",
+    "generateAll": "{count, plural, one {Create # invoice} other {Create # invoices}}",
+    "generating": "Creating …",
+    "generated": "{count, plural, =0 {No new invoice created.} one {Invoice created.} other {# invoices created.}}",
+    "skippedMissingRate": "Skipped for a missing rate: {clients}.",
+    "createKit": "Create invoice",
+    "status": {
+      "open": "Open",
+      "sent": "Sent",
+      "closed": "Closed"
+    },
+    "stats": {
+      "tracked": "Billable tracked",
+      "billed": "Billed, rounded",
+      "net": "Net",
+      "gross": "Gross {amount}",
+      "incomplete": "Incomplete: a rate is missing",
+      "nonBillable": "Non-billable"
+    },
+    "summary": {
+      "title": "Hours summary",
+      "empty": "No entries this month.",
+      "project": "Project",
+      "entries": "Entries",
+      "tracked": "Tracked",
+      "billed": "Billed",
+      "rate": "Rate (€)",
+      "net": "Net",
+      "noRate": "No rate",
+      "netLabel": "Net",
+      "vatLabel": "VAT",
+      "grossLabel": "Gross",
+      "incomplete": "No amounts without a rate",
+      "incompleteTotal": "without clients missing a rate",
+      "total": "Total",
+      "nonBillable": "Non-billable",
+      "noProject": "No project",
+      "entryCount": "{count, plural, one {# entry} other {# entries}}"
+    },
+    "checks": {
+      "title": "Checks",
+      "count": "{count, plural, one {# open point} other {# open points}}",
+      "ok": "All good: nothing to fix.",
+      "runningTimer": "A timer is running",
+      "runningTimerHint": "Started {start}. Stop it before you invoice the month.",
+      "openTime": "Go to the timer",
+      "noProject": "Entries without a project",
+      "noProjectHint": "They appear on no invoice. Assign them to a project.",
+      "noDescription": "Entries without a description",
+      "noDescriptionHint": "The AI description is built from the entries' descriptions.",
+      "overlaps": "Overlaps",
+      "overlapsHint": "These entries overlap. Something may have been tracked twice.",
+      "missingRate": "Projects without a rate",
+      "missingRateHint": "Without a rate there are no amounts. Set one on the project or the client."
+    },
+    "kits": {
+      "title": "Invoices",
+      "aiOff": "AI is not set up: descriptions come from the projects.",
+      "withoutKit": "No invoice yet",
+      "missingRate": "Rate missing",
+      "none": "No billable hours this month."
+    },
+    "overview": {
+      "month": "Month",
+      "billable": "Billable",
+      "net": "Net",
+      "invoices": "Invoices",
+      "current": "Current",
+      "invoiced": "{invoiced} of {kits} invoiced",
+      "noKits": "No invoices yet",
+      "stale": "{count} out of date"
+    }
+  },
+  "kit": {
+    "status": {
+      "draft": "Draft",
+      "ready": "Ready",
+      "invoiced": "Invoiced"
+    },
+    "stale": "Out of date",
+    "staleNotice": "Entries changed after the invoice was created. Hours and amounts are current; the AI descriptions may not be.",
+    "missingRate": "A project has no hourly rate. Without it there are no amounts.",
+    "invoicedAs": "Invoiced as {number} on {date}. The entries are locked.",
+    "language": "Invoice language",
+    "progress": "{done} of {total} values copied",
+    "resetProgress": "Clear check marks",
+    "position": "Item {number}",
+    "bricks": {
+      "customer": "Customer",
+      "invoiceDate": "Invoice date",
+      "servicePeriod": "Service period",
+      "introduction": "Introduction",
+      "positionTitle": "Title",
+      "positionDescription": "Description",
+      "positionQuantity": "Quantity, price, VAT",
+      "paymentTerms": "Payment terms",
+      "closingText": "Closing text",
+      "projectNote": "Closing text: project note",
+      "taxNote": "Closing text: tax note",
+      "controlTotals": "Control totals",
+      "emailSubject": "Email: subject",
+      "emailBody": "Email: text"
+    },
+    "fields": {
+      "name": "Name",
+      "customerNumber": "Customer no.",
+      "date": "Date",
+      "from": "From",
+      "to": "To",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unitPrice": "Unit price",
+      "vatRate": "VAT",
+      "net": "Net",
+      "vat": "VAT",
+      "gross": "Gross"
+    },
+    "sources": {
+      "fixed": "Template",
+      "computed": "Computed",
+      "ai": "AI",
+      "edited": "Edited"
+    },
+    "copy": "Copy {label}",
+    "copiedLabel": "{label} copied",
+    "copyAll": "Copy all as text",
+    "copiedAll": "The whole invoice is on the clipboard as text.",
+    "copyFailed": "Copying failed. Please select the text by hand.",
+    "edit": "Edit {label}",
+    "reset": "{label}: undo the edit",
+    "empty": "Empty",
+    "emptyDescription": "No description. Add one or let the AI write it.",
+    "entries": "{count, plural, one {# entry} other {# entries}} · {hours} h",
+    "writeAi": "Write with AI",
+    "rewriteAi": "Rewrite",
+    "writing": "Writing …",
+    "aiWritten": "Description written.",
+    "controlHint": "Lexware must show these totals. If they differ, something was pasted wrong.",
+    "regenerate": "Regenerate",
+    "working": "Working …",
+    "regenerated": "Invoice regenerated.",
+    "created": "Invoice created.",
+    "ai": {
+      "notConfigured": "AI is not set up: the description comes from the project.",
+      "disabled": "Automatic AI descriptions are turned off.",
+      "failed": "{count, plural, one {One AI description failed;} other {# AI descriptions failed;}} the project's scope note stands in."
+    },
+    "invoice": {
+      "label": "Invoice number from Lexware",
+      "placeholder": "RE0006",
+      "submit": "Mark as invoiced",
+      "hint": "The client's entries of this month are then billed and locked.",
+      "done": "Invoiced as {number}.",
+      "numberTaken": "This invoice number is already used.",
+      "numberRequired": "Please enter the invoice number.",
+      "timerRunning": "A timer is still running in this month. Stop it first."
+    },
+    "unlock": {
+      "button": "Undo invoicing",
+      "title": "Undo invoicing?",
+      "body": "Only needed when the invoice was cancelled. The entries are unlocked and no longer count as billed, and the invoice follows the entries again. This is logged.",
+      "confirm": "Undo"
+    },
+    "delete": {
+      "button": "Discard",
+      "title": "Discard the invoice?",
+      "body": "Edited texts and AI descriptions are lost. The entries stay as they are.",
+      "confirm": "Discard"
+    }
+  },
+  "templates": {
+    "metaTitle": "Invoice texts",
+    "label": "Settings",
+    "title": "Invoice texts",
+    "intro": "The fixed texts of the invoice, in German and English. A client or a project can override any text. Changes apply to every invoice not yet marked as invoiced.",
+    "back": "Back to settings",
+    "globalTitle": "Default texts",
+    "placeholders": "Placeholders:",
+    "custom": "Custom",
+    "standard": "Default",
+    "save": "Save",
+    "saving": "Saving …",
+    "saved": "Text saved.",
+    "removed": "Text reset.",
+    "discard": "Discard",
+    "restoreDefault": "Restore default",
+    "keys": {
+      "introduction": {
+        "title": "Introduction",
+        "hint": "Stands above the items."
+      },
+      "positionDescription": {
+        "title": "Item description",
+        "hint": "Frame for each item's description. The AI only supplies the focus areas. Without an AI text, the project's scope note stands there."
+      },
+      "paymentTerms": {
+        "title": "Payment terms",
+        "hint": "The payment term comes from the client, else from settings."
+      },
+      "closingText": {
+        "title": "Closing text",
+        "hint": "Due date: invoice date plus payment term."
+      },
+      "taxNoteEu": {
+        "title": "Tax note EU",
+        "hint": "Only for EU clients under reverse charge. Confirm with the tax adviser before the first such invoice."
+      },
+      "taxNoteThirdCountry": {
+        "title": "Tax note non-EU",
+        "hint": "Only for clients outside the EU. Confirm with the tax adviser before the first such invoice."
+      },
+      "emailSubject": {
+        "title": "Email: subject",
+        "hint": "For the email that sends the invoice."
+      },
+      "emailBody": {
+        "title": "Email: text",
+        "hint": "The salutation comes from the client's billing contact."
+      }
+    },
+    "overrides": {
+      "title": "For single clients and projects",
+      "empty": "None yet. A project's text wins over the client's, the client's over the default.",
+      "unknown": "Unknown",
+      "add": "Text for a client or a project",
+      "scope": "Applies to",
+      "clients": "Clients",
+      "projects": "Projects",
+      "text": "Text",
+      "language": "Language",
+      "body": "Content",
+      "create": "Create",
+      "remove": "Remove override"
     }
   }
 }

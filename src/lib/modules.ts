@@ -42,15 +42,15 @@ export const modules = [
     enabled: true,
   },
   {
-    // Month-end arrives with phase 2.
     id: "month",
     module: "month",
     icon: CalendarCheck2,
     href: "/month",
     pathnames: {
       "/month": { de: "/monat", en: "/month" },
+      "/month/[period]": { de: "/monat/[period]", en: "/month/[period]" },
     },
-    enabled: false,
+    enabled: true,
   },
   {
     id: "clients",
@@ -81,6 +81,7 @@ export const modules = [
     href: "/settings",
     pathnames: {
       "/settings": { de: "/einstellungen", en: "/settings" },
+      "/settings/texts": { de: "/einstellungen/texte", en: "/settings/texts" },
     },
     enabled: true,
   },

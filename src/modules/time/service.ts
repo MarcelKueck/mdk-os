@@ -19,6 +19,7 @@ import {
 import { optional, optionalUuid, plainDate, type FieldError } from "@/lib/validation";
 import { clients, projects } from "@/modules/crm/schema";
 import { effectiveColor, projectOptions, type ProjectOptionGroup } from "@/modules/crm/service";
+import { assertKitsOpen, markKitsStale } from "@/modules/month/stale";
 import { formatDecimalHours, formatDuration, MAX_ENTRY_MINUTES, parseDuration, parseTimeOfDay } from "./duration";
 import { timeEntries, type TimeEntry } from "./schema";
 
@@ -248,6 +249,7 @@ async function finishRunning(tx: DbOrTx, ctx: ServiceContext, running: TimeEntry
     entityId: running.id,
     payload: { startedAt, endedAt, durationMinutes },
   });
+  await markKitsStale(tx, ctx, [stopped!]);
   return stopped!;
 }
 
@@ -358,6 +360,7 @@ export async function createEntry(ctx: ServiceContext, input: ManualEntryInput):
   const now = ctx.now();
   return ctx.db.transaction(async (tx) => {
     const project = data.projectId ? await assignableProject(tx, data.projectId) : null;
+    await assertKitsOpen(tx, [{ projectId: project?.id ?? null, localDate: timing.localDate }]);
     const [entry] = await tx
       .insert(timeEntries)
       .values({
@@ -370,6 +373,7 @@ export async function createEntry(ctx: ServiceContext, input: ManualEntryInput):
       })
       .returning();
     await writeAudit(tx, ctx.actor, { action: "create", entity: "time_entry", entityId: entry!.id, payload: entry });
+    await markKitsStale(tx, ctx, [entry!]);
     return entry!;
   });
 }
@@ -445,12 +449,18 @@ export async function updateEntry(ctx: ServiceContext, id: string, input: EntryP
 
     const changes = diff(entry, next);
     if (!changes) return entry;
+    // Moving an entry into a client's invoiced month is refused; edits within its month are not.
+    if ((next.projectId !== undefined && next.projectId !== entry.projectId) || (next.localDate && next.localDate !== entry.localDate)) {
+      await assertKitsOpen(tx, [{ projectId: next.projectId !== undefined ? next.projectId : entry.projectId, localDate: next.localDate ?? entry.localDate }]);
+    }
     const [updated] = await tx
       .update(timeEntries)
       .set({ ...next, updatedAt: now })
       .where(eq(timeEntries.id, id))
       .returning();
     await writeAudit(tx, ctx.actor, { action: "update", entity: "time_entry", entityId: id, payload: changes });
+    // A running timer is not part of any month yet; stopping it marks the kit.
+    if (updated!.endedAt || !updated!.startedAt) await markKitsStale(tx, ctx, [entry, updated!]);
     return updated!;
   });
 }
@@ -462,6 +472,7 @@ export async function deleteEntry(ctx: ServiceContext, id: string): Promise<void
     if (entry.locked) throw new ServiceError("LOCKED");
     await tx.delete(timeEntries).where(eq(timeEntries.id, id));
     await writeAudit(tx, ctx.actor, { action: "delete", entity: "time_entry", entityId: id, payload: entry });
+    await markKitsStale(tx, ctx, [entry]);
   });
 }
 
@@ -493,6 +504,7 @@ export async function restoreEntry(ctx: ServiceContext, id: string): Promise<Tim
       const snapshot = deletedEntry.safeParse(log?.payload);
       if (!snapshot.success) throw new ServiceError("NOT_FOUND");
       const s = snapshot.data;
+      await assertKitsOpen(tx, [{ projectId: s.projectId, localDate: s.localDate }]);
       const [entry] = await tx
         .insert(timeEntries)
         .values({
@@ -509,6 +521,7 @@ export async function restoreEntry(ctx: ServiceContext, id: string): Promise<Tim
         })
         .returning();
       await writeAudit(tx, ctx.actor, { action: "restore", entity: "time_entry", entityId: id });
+      await markKitsStale(tx, ctx, [entry!]);
       return entry!;
     });
   } catch (error) {
@@ -524,6 +537,7 @@ export async function duplicateEntry(ctx: ServiceContext, id: string): Promise<T
   return ctx.db.transaction(async (tx) => {
     const entry = await lockEntry(tx, id);
     if (entry.startedAt && !entry.endedAt) throw new ServiceError("TIMER_RUNNING", "Cannot duplicate a running timer");
+    await assertKitsOpen(tx, [entry]);
     const [copy] = await tx
       .insert(timeEntries)
       .values({
@@ -544,6 +558,7 @@ export async function duplicateEntry(ctx: ServiceContext, id: string): Promise<T
       entityId: copy!.id,
       payload: { duplicateOf: id },
     });
+    await markKitsStale(tx, ctx, [copy!]);
     return copy!;
   });
 }

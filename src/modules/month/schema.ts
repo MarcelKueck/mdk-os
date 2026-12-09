@@ -10,37 +10,20 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { languageEnum } from "../../db/enums";
 import { clients } from "../crm/schema";
+import { INVOICE_KIT_STATUSES, MONTH_REPORT_STATUSES, type InvoiceBrick } from "./constants";
 
-/**
- * Month-end tables. The month module ships in phase 2; the tables are part of
- * the first migration so the data model is complete from the start.
- */
+/** Month-end tables: one report per month and one invoice kit per client and month. */
 
-export const MONTH_REPORT_STATUSES = ["open", "sent", "closed"] as const;
-export type MonthReportStatus = (typeof MONTH_REPORT_STATUSES)[number];
+export { INVOICE_KIT_STATUSES, MONTH_REPORT_STATUSES } from "./constants";
+export type { BrickSource, InvoiceBrick, InvoiceKitStatus, MonthReportStatus } from "./constants";
+
 export const monthReportStatusEnum = pgEnum("month_report_status", MONTH_REPORT_STATUSES);
-
-export const INVOICE_KIT_STATUSES = ["draft", "ready", "invoiced"] as const;
-export type InvoiceKitStatus = (typeof INVOICE_KIT_STATUSES)[number];
 export const invoiceKitStatusEnum = pgEnum("invoice_kit_status", INVOICE_KIT_STATUSES);
-
-/** Where a brick's text came from. */
-export type BrickSource = "fixed" | "computed" | "ai" | "edited";
-
-/** One text brick of an invoice kit, in the order of the Lexware Office form. */
-export type InvoiceBrick = {
-  key: string;
-  text: string;
-  source: BrickSource;
-  /** Locked bricks are never overwritten by regeneration. */
-  locked: boolean;
-  /** Set for per-project bricks (position title, description, quantity line). */
-  projectId?: string;
-};
 
 const PERIOD_CHECK = "^[0-9]{4}-(0[1-9]|1[0-2])$";
 
@@ -80,12 +63,19 @@ export const invoiceKits = pgTable(
     totalGross: numeric("total_gross", { precision: 12, scale: 2 }),
     invoiceNumber: text("invoice_number"),
     lexwareInvoiceId: text("lexware_invoice_id"),
+    /** Entries changed after the kit was generated: its AI texts may need a new look. */
     stale: boolean("stale").notNull().default(false),
+    /** When the texts were last generated. */
+    generatedAt: timestamp("generated_at", { withTimezone: true }),
+    invoicedAt: timestamp("invoiced_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     unique("invoice_kits_client_period_unique").on(t.clientId, t.period),
+    uniqueIndex("invoice_kits_invoice_number_unique")
+      .on(t.invoiceNumber)
+      .where(sql`${t.invoiceNumber} is not null`),
     index("invoice_kits_period_idx").on(t.period),
     check("invoice_kits_period_format", sql`${t.period} ~ ${sql.raw(`'${PERIOD_CHECK}'`)}`),
   ],
