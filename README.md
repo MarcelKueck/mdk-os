@@ -62,7 +62,7 @@ Docker creates three databases: `mdk_os` for development, `mdk_os_test` for Vite
 | `pnpm test`        | Vitest; resets and migrates `TEST_DATABASE_URL` first                |
 | `pnpm e2e`         | Playwright smoke test against the production build on port 3200      |
 | `pnpm db:generate` | Creates a migration in `drizzle/` from the schema files              |
-| `pnpm db:migrate`  | Applies pending migrations to `DATABASE_URL`                         |
+| `pnpm db:migrate`  | Applies pending migrations to `DATABASE_URL` (or `DATABASE_URL_UNPOOLED` when set) |
 | `pnpm db:seed`     | Creates the seed clients, contacts and projects in `DATABASE_URL`; skips what exists, so it can run again |
 | `pnpm db:studio`   | Drizzle Studio for `DATABASE_URL`                                    |
 
@@ -83,6 +83,7 @@ pnpm exec playwright install chromium
 | Variable             | Required          | Purpose                                                                 |
 | -------------------- | ----------------- | ----------------------------------------------------------------------- |
 | `DATABASE_URL`       | yes               | Postgres connection string                                              |
+| `DATABASE_URL_UNPOOLED` | no             | Direct connection for migrations when `DATABASE_URL` goes through a pooler |
 | `BETTER_AUTH_SECRET` | yes               | At least 32 characters; signs sessions and encrypts the TOTP secret     |
 | `BETTER_AUTH_URL`    | yes               | Public URL of the app, e.g. `https://app.marcelkueck.dev`               |
 | `SETUP_TOKEN`        | until setup       | Asked for on the setup page in production; remove it afterwards         |
@@ -109,7 +110,7 @@ The app is a standard Node server with no platform-specific code, so Vercel and 
 1. Create a Postgres 16 database, ideally in an EU region.
 2. Set the environment variables above. The server refuses to start without `DATABASE_URL`, `BETTER_AUTH_URL` and a 32-character `BETTER_AUTH_SECRET`.
 3. Build with `pnpm install --frozen-lockfile && pnpm build`.
-4. Apply migrations with `pnpm db:migrate` before the new version starts. The build does not run them.
+4. Apply migrations with `pnpm db:migrate` before the new version starts. `pnpm build` alone does not run them.
 5. Start with `pnpm start`. `GET /api/health` answers 200 once the database is reachable.
 6. Open `/de/einrichten`, enter `SETUP_TOKEN`, create the account and set up two-factor login. Then remove `SETUP_TOKEN`.
    Optionally run `pnpm db:seed` once with the production `DATABASE_URL` to create the existing clients and projects.
@@ -119,7 +120,14 @@ The app is a standard Node server with no platform-specific code, so Vercel and 
 curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://app.marcelkueck.dev/api/cron/morning
 ```
 
-On Vercel, Cron Jobs send the header automatically when the variable is named `CRON_SECRET`. A `vercel.json` with two entries under `crons` (paths `/api/cron/morning` and `/api/cron/evening`) schedules them; Vercel Cron times are in UTC.
+### On Vercel
+
+`vercel.json` runs the functions in Frankfurt (`fra1`) and builds with `pnpm db:migrate && pnpm build`, so every production deployment applies its migrations before it goes live (steps 3 and 4). Preview deployments skip the migrations, so an unmerged branch never changes the production schema.
+
+- Database: Neon from the project's Storage tab, region Frankfurt, connected to Production. The integration adds `DATABASE_URL`; when it also adds `DATABASE_URL_UNPOOLED`, migrations use that direct connection.
+- Set `AUTH_IP_HEADER=x-real-ip` with the other variables. A changed variable takes effect with the next deployment.
+- Open the app on its own domain: login works only on the address in `BETTER_AUTH_URL`, not on the `.vercel.app` one.
+- Cron Jobs send the header automatically when the variable is named `CRON_SECRET`. Two entries under `crons` in `vercel.json` (paths `/api/cron/morning` and `/api/cron/evening`) schedule them; Vercel Cron times are in UTC.
 
 ## Project structure
 
