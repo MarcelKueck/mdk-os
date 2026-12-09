@@ -85,7 +85,8 @@ export function KitCard({ kit, aiReady }: { kit: KitView; aiReady: boolean }) {
   }
 
   return (
-    <Card as="article" className="overflow-hidden">
+    // The summary email links here; the margin keeps the sticky timer bar off the heading.
+    <Card as="article" id={`kit-${kit.id}`} className="scroll-mt-20 overflow-hidden">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-5 py-3.5">
         <ColorDot color={kit.clientColor} />
         <h3 className="min-w-0 flex-1 truncate font-semibold">{kit.clientName}</h3>

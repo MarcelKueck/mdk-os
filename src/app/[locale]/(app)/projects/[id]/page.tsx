@@ -84,7 +84,7 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </PageHeader>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader title={t("detail.hours")} />
           <dl className="grid grid-cols-3 gap-4 px-5 py-4">

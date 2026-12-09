@@ -1,6 +1,10 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getDb } from "@/db/client";
+import { appBaseUrl } from "@/lib/email";
+import { createMailer } from "@/lib/mailer";
 import { createContext, SYSTEM_ACTORS, type ServiceContext } from "@/lib/service";
+import { runMonthEnd } from "@/modules/month/month-end";
+import { warnForgottenTimer } from "@/modules/time/forgotten";
 
 /**
  * Scheduled work runs through two plain HTTP routes, /api/cron/morning and
@@ -15,10 +19,25 @@ export type CronJob = {
   run: (ctx: ServiceContext) => Promise<unknown>;
 };
 
-/** Jobs per slot. The month-end job and the forgotten-timer warning arrive in phase 3. */
-const jobs: Record<CronSlot, CronJob[]> = {
-  morning: [],
-  evening: [],
+const monthEnd: CronJob = {
+  name: "month-end",
+  run: (ctx) => runMonthEnd(ctx, { mailer: createMailer(), baseUrl: appBaseUrl() }),
+};
+
+const forgottenTimer: CronJob = {
+  name: "forgotten-timer",
+  run: (ctx) => warnForgottenTimer(ctx, { mailer: createMailer(), baseUrl: appBaseUrl() }),
+};
+
+/**
+ * Jobs per slot. The morning run is meant for 07:00 and the evening run for
+ * 20:00 Europe/Berlin. Each job checks the local time and the day itself, so
+ * a scheduler in UTC can call a slot twice, an hour apart, to cover summer
+ * and winter time: a second call finds nothing left to do.
+ */
+export const CRON_JOBS: Record<CronSlot, CronJob[]> = {
+  morning: [monthEnd, forgottenTimer],
+  evening: [forgottenTimer],
 };
 
 function secretsMatch(provided: string, expected: string): boolean {
@@ -39,11 +58,11 @@ export async function handleCron(slot: CronSlot, request: Request): Promise<Resp
   }
 
   const ctx = createContext(getDb(), SYSTEM_ACTORS.cron);
-  const results: { job: string; ok: boolean; error?: string }[] = [];
-  for (const job of jobs[slot]) {
+  const results: { job: string; ok: boolean; result?: unknown; error?: string }[] = [];
+  for (const job of CRON_JOBS[slot]) {
     try {
-      await job.run(ctx);
-      results.push({ job: job.name, ok: true });
+      const result = await job.run(ctx);
+      results.push({ job: job.name, ok: true, result });
     } catch (error) {
       console.error(`Cron job ${job.name} failed`, error);
       results.push({ job: job.name, ok: false, error: error instanceof Error ? error.message : "failed" });

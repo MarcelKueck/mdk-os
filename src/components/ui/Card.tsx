@@ -5,13 +5,17 @@ export function Card({
   children,
   className = "",
   as: Tag = "section",
+  id,
 }: {
   children: ReactNode;
   className?: string;
   as?: "section" | "div" | "article";
+  id?: string;
 }) {
   return (
-    <Tag className={`rounded-card border border-border bg-bg-secondary ${className}`}>{children}</Tag>
+    <Tag id={id} className={`rounded-card border border-border bg-bg-secondary ${className}`}>
+      {children}
+    </Tag>
   );
 }
 

@@ -91,11 +91,17 @@ pnpm exec playwright install chromium
 | `AUTH_IP_HEADER`     | no                | Header with the client IP for login rate limits (Vercel: `x-real-ip`)   |
 | `ANTHROPIC_API_KEY`  | for AI texts      | Claude API key for the invoice descriptions                             |
 | `AI_MODEL`           | for AI texts      | Claude model ID; the model field on the settings page overrides it      |
+| `SMTP_HOST`          | for email         | SMTP server, e.g. `smtp.gmail.com` for Google Workspace                 |
+| `SMTP_PORT`          | no                | Default 465 (TLS from the start); 587 and others must offer STARTTLS    |
+| `SMTP_USER`          | for email         | SMTP login, e.g. the Workspace address                                  |
+| `SMTP_PASSWORD`      | for email         | For Google Workspace an app password, not the account password          |
+| `MAIL_FROM`          | no                | Sender, e.g. `MDK OS <office@example.com>`; default `SMTP_USER`         |
+| `RESEND_API_KEY`     | instead of SMTP   | Resend HTTPS API for hosts that block SMTP; needs `MAIL_FROM` on a verified domain |
 | `DATABASE_POOL_MAX`  | no                | Connections per server process, default 5                              |
 | `TEST_DATABASE_URL`  | tests             | Database for Vitest, name ends in `_test`                               |
 | `E2E_DATABASE_URL`   | tests             | Database for Playwright, name ends in `_e2e`                            |
 
-Keys stay in environment variables, never in the database. The settings page shows only whether each is set. Email and Lexware arrive with phases 3 and 4.
+Keys stay in environment variables, never in the database. The settings page shows only whether each is set. When both `SMTP_HOST` and `RESEND_API_KEY` are set, SMTP is used. Lexware arrives with phase 4.
 
 ## Time tracking
 
@@ -118,6 +124,33 @@ Keys stay in environment variables, never in the database. The settings page sho
 - **Stale**: entries changed after the kit was created mark it as stale. Hours and amounts follow the entries on their own; "Neu erzeugen" rewrites the AI descriptions.
 - **Texts**: Einstellungen → Rechnungstexte edits the fixed texts per language, with overrides per client or project. Placeholders: `{monat}`, `{jahr}`, `{zeitraum_von}`, `{zeitraum_bis}`, `{faellig_am}`, `{zahlungsziel}`, `{anrede}`, `{rechnungsnummer}`, `{projekt}` and, in the position description, `{schwerpunkte}` for the AI text. The editor shows which placeholders each text takes.
 
+## Automation
+
+- **Month-end job**: on the send day (setting, default the 1st) from 07:00 Europe/Berlin, the morning cron run closes the month just ended. It creates the missing invoice kits with their AI descriptions, sends the summary email and stores the summary as sent. After that the month is not touched again: entries changed later mark the kits as stale, and no second email goes out. If a run fails, for example because the mail server refused the login, the next mornings try again, up to six days after the send day; kits are never created twice.
+- **Summary email**: to the recipient from the settings, in the interface language (the one last chosen with the DE/EN switch). Subject "Monatsabschluss November 2026: 21,00 h, 1.680,00 € netto"; the hours per client and project, totals, open checks and one button per client that opens its invoice kit. The month's entries are attached as CSV; the invoice texts can be added as plain text. Both are switches in the settings.
+- **Test email**: Einstellungen → Monatsabschluss → "Testmail senden" sends last month's summary, marked as a test, without changing anything. The error toast shows the mail server's answer when delivery fails.
+- **Forgotten timer**: a timer running longer than the setting (default 10 hours) gets a warning sign in the timer bar, and one email per timer from the morning or evening run.
+- **Settings**: every setting from the plan is on the settings page, each change is logged. The connections card shows whether Claude (key and model), email and Lexware are set up.
+
+## Backups
+
+The database provider's point-in-time restore covers mistakes from the last days. On top, `.github/workflows/backup.yml` runs every Sunday at 03:17 UTC (or by hand under Actions → Backup → Run workflow): a `pg_dump` with the server's Postgres version, encrypted with AES-256 under a passphrase and kept as a workflow artifact for 90 days.
+
+Repository secrets (Settings → Secrets and variables → Actions):
+
+- `BACKUP_DATABASE_URL`: the direct (unpooled) production connection string. With Neon, the one without `-pooler` in the host name.
+- `BACKUP_PASSPHRASE`: a long random passphrase, e.g. `openssl rand -base64 32`. Keep a copy in the password manager: without it the backups cannot be read.
+
+The run fails with a clear message while a secret is missing. To restore, download the artifact from the run, then decrypt it and load it into an empty database:
+
+```bash
+gpg --decrypt --output mdk-os.dump mdk-os-2026-12-13.dump.gpg
+```
+
+```bash
+pg_restore --no-owner --no-privileges --dbname "$RESTORE_DATABASE_URL" mdk-os.dump
+```
+
 ## Deployment
 
 The app is a standard Node server with no platform-specific code, so Vercel and a small VPS work the same way.
@@ -129,7 +162,7 @@ The app is a standard Node server with no platform-specific code, so Vercel and 
 5. Start with `pnpm start`. `GET /api/health` answers 200 once the database is reachable.
 6. Open `/de/einrichten`, enter `SETUP_TOKEN`, create the account and set up two-factor login. Then remove `SETUP_TOKEN`.
    Optionally run `pnpm db:seed` once with the production `DATABASE_URL` to create the existing clients and projects.
-7. Schedule the two cron routes, each once a day, with `Authorization: Bearer <CRON_SECRET>`:
+7. Schedule the two cron routes with `Authorization: Bearer <CRON_SECRET>`: the morning route at 07:00 and the evening route at 20:00 Europe/Berlin. A scheduler in UTC calls each route twice, an hour apart, to cover summer and winter time; the jobs check the local time and skip what is already done.
 
 ```bash
 curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://app.marcelkueck.dev/api/cron/morning
@@ -142,7 +175,7 @@ curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://app.marcelkuec
 - Database: Neon from the project's Storage tab, region Frankfurt, connected to Production. The integration adds `DATABASE_URL`; when it also adds `DATABASE_URL_UNPOOLED`, migrations use that direct connection.
 - Set `AUTH_IP_HEADER=x-real-ip` with the other variables. A changed variable takes effect with the next deployment.
 - Open the app on its own domain: login works only on the address in `BETTER_AUTH_URL`, not on the `.vercel.app` one.
-- Cron Jobs send the header automatically when the variable is named `CRON_SECRET`. Two entries under `crons` in `vercel.json` (paths `/api/cron/morning` and `/api/cron/evening`) schedule them; Vercel Cron times are in UTC.
+- Cron Jobs send the header automatically when the variable is named `CRON_SECRET`. `vercel.json` schedules `/api/cron/morning` at 05:00 and 06:00 UTC and `/api/cron/evening` at 18:00 and 19:00 UTC: one call of each pair is 07:00 or 20:00 in Berlin, in summer and in winter. Every plan allows these four daily jobs; on Hobby a job may start up to an hour late. The morning route may run five minutes, for the AI descriptions.
 
 ## Project structure
 
@@ -152,7 +185,7 @@ src/
   app/[locale]/(app)/    the logged-in app: one folder per module
   app/api/               Better Auth, cron routes, health check
   modules/<module>/      schema.ts, service.ts, actions.ts, components/, tests
-  lib/                   shared pieces: auth, audit log, settings, text templates, module registry
+  lib/                   shared pieces: auth, audit log, settings, text templates, mailer, AI client, cron jobs, module registry
   i18n/, messages/       routing and translations
   components/            UI kit (ui/) and the app shell (shell/)
 drizzle/                 SQL migrations

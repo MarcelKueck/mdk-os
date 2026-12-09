@@ -39,6 +39,8 @@ export const SERVICE_ERROR_CODES = [
   "NO_TIMER_RUNNING",
   "AI_NOT_CONFIGURED",
   "AI_FAILED",
+  "MAIL_NOT_CONFIGURED",
+  "MAIL_FAILED",
 ] as const;
 export type ServiceErrorCode = (typeof SERVICE_ERROR_CODES)[number];
 

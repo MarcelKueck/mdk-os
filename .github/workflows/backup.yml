@@ -1,0 +1,69 @@
+name: Backup
+
+# Weekly pg_dump of the production database, encrypted with a passphrase and
+# kept as a workflow artifact for 90 days, next to the database provider's own
+# point-in-time restore. Time entries are billing evidence. Restore steps:
+# README, "Backups".
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   BACKUP_DATABASE_URL  direct (unpooled) connection string of the production database
+#   BACKUP_PASSPHRASE    long random passphrase; keep a copy outside GitHub
+
+on:
+  schedule:
+    - cron: "17 3 * * 0" # Sundays, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypted pg_dump
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the secrets
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Set the repository secrets BACKUP_DATABASE_URL and BACKUP_PASSPHRASE (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Dump with the server's Postgres version
+        run: |
+          set -euo pipefail
+          # pg_dump must be at least as new as the server: read its major version first.
+          major=$(docker run --rm postgres:17-alpine psql "$BACKUP_DATABASE_URL" -XAtc "select current_setting('server_version_num')::int / 10000")
+          echo "Postgres server version: $major"
+          stamp=$(date -u +%Y-%m-%d)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          docker run --rm "postgres:${major}-alpine" \
+            pg_dump --format=custom --no-owner --no-privileges "$BACKUP_DATABASE_URL" > "mdk-os-$stamp.dump"
+          # A readable archive lists its tables; an empty or broken one fails here.
+          tables=$(docker run --rm -v "$PWD:/backup:ro" "postgres:${major}-alpine" pg_restore --list "/backup/mdk-os-$stamp.dump" | grep -c " TABLE DATA ")
+          echo "Archive with $tables tables, $(du -h "mdk-os-$stamp.dump" | cut -f1)"
+          test "$tables" -gt 0
+
+      - name: Encrypt
+        run: |
+          set -euo pipefail
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            --output "mdk-os-$STAMP.dump.gpg" "mdk-os-$STAMP.dump" <<< "$BACKUP_PASSPHRASE"
+          rm "mdk-os-$STAMP.dump"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mdk-os-backup-${{ env.STAMP }}
+          path: mdk-os-${{ env.STAMP }}.dump.gpg
+          if-no-files-found: error
+          retention-days: 90
+          # Encrypted data does not compress.
+          compression-level: 0

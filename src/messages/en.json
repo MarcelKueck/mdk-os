@@ -41,7 +41,9 @@
     "TIMER_RUNNING": "A timer is already running.",
     "NO_TIMER_RUNNING": "No timer is running.",
     "AI_NOT_CONFIGURED": "AI is not set up: the API key or the model is missing.",
-    "AI_FAILED": "The AI description could not be written. Please try again."
+    "AI_FAILED": "The AI description could not be written. Please try again.",
+    "MAIL_NOT_CONFIGURED": "Email is not set up: SMTP_HOST, or RESEND_API_KEY and MAIL_FROM, are missing.",
+    "MAIL_FAILED": "The email could not be sent. Check the credentials in the server environment."
   },
   "auth": {
     "brand": "Engineering OS",
@@ -113,7 +115,8 @@
     "billable": "Billable",
     "notBillable": "Not billable",
     "elapsed": "Running time",
-    "manualEntry": "Add time"
+    "manualEntry": "Add time",
+    "forgotten": "Running for more than {hours, plural, one {an hour} other {# hours}}. Forgot to stop it?"
   },
   "time": {
     "metaTitle": "Time",
@@ -357,7 +360,6 @@
     "metaTitle": "Settings",
     "label": "System",
     "title": "Settings",
-    "later": "The month-end email, invoicing settings and AI settings follow with the next phase.",
     "account": {
       "title": "Account",
       "name": "Name",
@@ -365,7 +367,10 @@
     },
     "language": {
       "title": "Language",
-      "interface": "Interface"
+      "interface": "Interface",
+      "interfaceHint": "The app remembers your choice. Emails use this language too.",
+      "defaultInvoiceLanguage": "Invoice language for new clients",
+      "defaultInvoiceLanguageHint": "Every client has its own invoice language. This is the suggestion for a new one."
     },
     "password": {
       "title": "Change password",
@@ -399,14 +404,87 @@
       "intro": "Credentials live only in the server environment. This shows whether they are set.",
       "lexware": "Lexware Office",
       "claude": "Claude API",
-      "email": "Email (SMTP)",
+      "email": "Email",
       "connected": "Connected",
-      "notConnected": "Not connected"
+      "notConnected": "Not connected",
+      "claudeNoKey": "ANTHROPIC_API_KEY is missing.",
+      "claudeNoModel": "Key set, but no model: enter one under AI descriptions or set AI_MODEL.",
+      "claudeModel": {
+        "settings": "Model {model}, from the settings",
+        "environment": "Model {model}, from AI_MODEL"
+      },
+      "emailVia": "Via {transport}, sender {from}",
+      "emailMissing": "SMTP_HOST with SMTP_USER and SMTP_PASSWORD are missing, or RESEND_API_KEY with MAIL_FROM.",
+      "transport": {
+        "smtp": "SMTP",
+        "resend": "Resend"
+      },
+      "lexwareHint": "LEXWARE_API_KEY, for invoice drafts in Lexware Office."
     },
     "texts": {
       "title": "Invoice texts",
       "description": "Introduction, payment terms, closing text, tax notes and the email to the client, in German and English.",
       "open": "Edit texts"
+    },
+    "form": {
+      "save": "Save",
+      "saving": "Saving …",
+      "saved": "Settings saved.",
+      "unchanged": "Nothing changed."
+    },
+    "monthEnd": {
+      "title": "Month-end",
+      "intro": "On the send day at 7:00 the app creates last month's missing invoices with their AI descriptions and sends the summary.",
+      "sendEmail": "Send the summary by email",
+      "sendEmailHint": "Off: the invoices are still created, only the email is skipped.",
+      "recipient": "Recipient",
+      "recipientHint": "Also receives the forgotten-timer warning.",
+      "sendDay": "Send day in the following month",
+      "sendDayHint": "1 to 28, at 7:00. If sending fails, the app tries again on the six days after.",
+      "attachCsv": "Attach the month's time entries as CSV",
+      "includeInvoiceTexts": "Include the invoice texts in the email",
+      "includeInvoiceTextsHint": "As plain text. The copy buttons are on the month page.",
+      "test": "Send test email",
+      "testSending": "Sending …",
+      "testHint": "Sends last month's summary to the recipient, marked as a test. Nothing changes for the month.",
+      "testUnavailable": "A test email needs email to be set up, see Connections.",
+      "testSent": "Test email for {month} sent to {recipient}."
+    },
+    "invoicing": {
+      "title": "Invoices",
+      "intro": "Defaults for all clients. What is set on a client comes first. Changes apply to every invoice that is not invoiced yet.",
+      "invoiceDate": "Invoice date",
+      "invoiceDateOptions": {
+        "first_of_next_month": "1st of the following month",
+        "last_of_month": "Last day of the month"
+      },
+      "paymentTermDays": "Payment term in days",
+      "vatRatePercent": "Domestic VAT rate (%)",
+      "vatRatePercentHint": "Clients with reverse charge and outside the EU get 0%.",
+      "roundingRule": "Rounding of billed hours",
+      "roundingRuleHint": "Once per project and month.",
+      "unitLabelDe": "Unit in German",
+      "unitLabelEn": "Unit in English"
+    },
+    "ai": {
+      "title": "AI descriptions",
+      "autoGenerate": "Write descriptions when an invoice is created",
+      "autoGenerateHint": "Off: the project's scope note stands there until you choose “Write with AI”.",
+      "model": "Model",
+      "modelHint": "Claude model ID. Leave empty for AI_MODEL from the server environment: {model}.",
+      "modelHintNone": "Claude model ID. Leave empty for AI_MODEL from the server environment, which is not set.",
+      "styleNotes": "Style notes",
+      "styleNotesHint": "Extra guidance for every description, for example preferred terms."
+    },
+    "timer": {
+      "title": "Timer",
+      "forgottenAfterHours": "Forgotten-timer warning after hours",
+      "forgottenAfterHoursHint": "The timer bar then shows a warning sign. With email set up, one message per timer arrives, in the morning or the evening.",
+      "weekStartsOn": "Week starts on",
+      "weekStartsOnOptions": {
+        "0": "Sunday",
+        "1": "Monday"
+      }
     }
   },
   "notFound": {
@@ -796,6 +874,62 @@
       "body": "Content",
       "create": "Create",
       "remove": "Remove override"
+    }
+  },
+  "email": {
+    "monthEnd": {
+      "subject": "Month-end {month}: {hours} h, €{net} net",
+      "subjectIncomplete": "{subject} (incomplete)",
+      "subjectTest": "Test: {subject}",
+      "label": "Month-end",
+      "testNote": "Test email from the settings: this is what the summary looks like. At month-end it arrives together with the newly created invoices.",
+      "lead": "{billed} h billable, {net} net, {gross} gross.",
+      "leadEmpty": "No billable hours this month.",
+      "hours": "Billable hours tracked {tracked} h, non-billable {nonBillable} h.",
+      "incomplete": "Incomplete: a project has no hourly rate. Its amounts are missing from the totals.",
+      "columns": {
+        "project": "Project",
+        "billed": "Billed (h)",
+        "rate": "Rate (€)",
+        "net": "Net (€)"
+      },
+      "tracked": "tracked {tracked} h",
+      "noRate": "no rate",
+      "projectLine": "{project}: {billed} h × {rate} = {net}, tracked {tracked} h",
+      "projectLineNoRate": "{project}: {billed} h, no hourly rate, tracked {tracked} h",
+      "totalsLine": "Net {net} · VAT {vat} · Gross {gross}",
+      "missingTotals": "No amounts without an hourly rate.",
+      "invoicedAs": "invoiced as {number}",
+      "openKit": "Open the invoice for {client}",
+      "total": "Total",
+      "totalLine": "{billed} h · {net} net · {gross} gross",
+      "nonBillable": "Non-billable",
+      "noProject": "No project",
+      "checks": "Checks",
+      "checksOk": "All good: nothing open.",
+      "runningTimer": "A timer has been running since {start}.",
+      "noProjectCount": "{count, plural, one {# entry} other {# entries}} without a project",
+      "noDescriptionCount": "{count, plural, one {# entry} other {# entries}} without a description",
+      "overlapsCount": "{count, plural, one {# entry overlaps} other {# entries overlap}} with others",
+      "missingRate": "No hourly rate: {projects}",
+      "openMonth": "Open the month",
+      "textsTitle": "Invoice texts: {client}",
+      "csvAttached": "The month's time entries are attached as a CSV file.",
+      "footer": "Sent by MDK OS. Recipient and delivery are set in the <settings>settings</settings>.",
+      "csvName": "time_{period}.csv"
+    },
+    "forgottenTimer": {
+      "subject": "The timer has been running for {hours, plural, one {an hour} other {# hours}}",
+      "label": "Timer",
+      "heading": "Is the timer still meant to run?",
+      "body": "The timer has been running since {start}, that is for {hours, plural, one {an hour} other {# hours}}.",
+      "entry": "Entry: {description}",
+      "noDescription": "no description",
+      "project": "Project: {project}",
+      "noProject": "no project",
+      "hint": "If you forgot to stop it: stop it and correct the end time in the list.",
+      "open": "Open the timer",
+      "footer": "This warning arrives once per timer, when it runs longer than {hours, plural, one {an hour} other {# hours}}. The limit is set in the <settings>settings</settings>."
     }
   }
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "month_reports" ADD COLUMN "job_started_at" timestamp with time zone;

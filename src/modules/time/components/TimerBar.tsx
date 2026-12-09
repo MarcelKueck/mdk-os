@@ -1,6 +1,6 @@
 "use client";
 
-import { Euro, Play, Plus, Square } from "lucide-react";
+import { Euro, Play, Plus, Square, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button, IconButton } from "@/components/ui/Button";
 import { InlineInput } from "@/components/ui/InlineInput";
@@ -45,14 +45,21 @@ export function BillableToggle({
   );
 }
 
-function Elapsed({ startedAt }: { startedAt: Date | null }) {
+function Elapsed({ startedAt, forgottenAfterHours }: { startedAt: Date | null; forgottenAfterHours: number }) {
   const now = useNow(startedAt !== null);
   const t = useTranslations("timer");
   if (!startedAt) {
     return <span className="num w-[4.75rem] shrink-0 text-right text-sm text-text-tertiary">0:00:00</span>;
   }
+  const forgotten = now - startedAt.getTime() >= forgottenAfterHours * 3_600_000;
   return (
     <span className="flex shrink-0 items-center gap-2">
+      {forgotten ? (
+        <span role="status" title={t("forgotten", { hours: forgottenAfterHours })} className="flex text-warning">
+          <TriangleAlert size={16} aria-hidden="true" />
+          <span className="sr-only">{t("forgotten", { hours: forgottenAfterHours })}</span>
+        </span>
+      ) : null}
       {/* On phones the red time and the red button say enough; the dot would wrap the bar. */}
       <span aria-hidden="true" className="relative hidden h-2 w-2 sm:flex">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
@@ -74,6 +81,7 @@ export function TimerBar() {
   const t = useTranslations("timer");
   const {
     running,
+    forgottenAfterHours,
     options,
     draft,
     draftBillable,
@@ -158,7 +166,7 @@ export function TimerBar() {
           </label>
         ) : null}
         <span className="ml-auto sm:ml-0">
-          <Elapsed startedAt={running?.startedAt ?? null} />
+          <Elapsed startedAt={running?.startedAt ?? null} forgottenAfterHours={forgottenAfterHours} />
         </span>
         {/* On phones the round button in the bottom navigation starts and stops. */}
         <span className="hidden md:contents">

@@ -1,6 +1,9 @@
 "use server";
 
-import { runMutation } from "@/lib/actions";
+import { runAction, runMutation } from "@/lib/actions";
+import { appBaseUrl } from "@/lib/email";
+import { createMailer } from "@/lib/mailer";
+import { sendTestSummary } from "./month-end";
 import {
   deleteKit,
   generateKit,
@@ -61,4 +64,9 @@ export async function unlockKitAction(kitId: string) {
 
 export async function deleteKitAction(kitId: string) {
   return runMutation((ctx) => deleteKit(ctx, kitId));
+}
+
+/** From the settings: sends last month's summary to the recipient, marked as a test. */
+export async function sendTestSummaryAction() {
+  return runAction((ctx) => sendTestSummary(ctx, { mailer: createMailer(), baseUrl: appBaseUrl() }));
 }

@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["fra1"],
-  "buildCommand": "pnpm db:migrate && pnpm build"
+  "buildCommand": "pnpm db:migrate && pnpm build",
+  "crons": [
+    { "path": "/api/cron/morning", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/morning", "schedule": "0 6 * * *" },
+    { "path": "/api/cron/evening", "schedule": "0 18 * * *" },
+    { "path": "/api/cron/evening", "schedule": "0 19 * * *" }
+  ]
 }

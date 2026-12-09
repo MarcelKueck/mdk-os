@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { handleCron } from "./cron";
+import { truncateAll } from "@tests/db";
+import { CRON_JOBS, handleCron } from "./cron";
 
 const url = "http://localhost/api/cron/morning";
 const withAuth = (value: string) => new Request(url, { headers: { authorization: value } });
@@ -22,9 +23,22 @@ describe("cron routes", () => {
   });
 
   it("run the slot's jobs with the right secret", async () => {
+    await truncateAll();
     vi.stubEnv("CRON_SECRET", "s3cret-value");
+    // No email from a test, whatever the local .env says.
+    vi.stubEnv("SMTP_HOST", "");
+    vi.stubEnv("RESEND_API_KEY", "");
     const response = await handleCron("evening", withAuth("Bearer s3cret-value"));
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ slot: "evening", ok: true, results: [] });
+    expect(await response.json()).toEqual({
+      slot: "evening",
+      ok: true,
+      results: [{ job: "forgotten-timer", ok: true, result: { status: "no_timer" } }],
+    });
+  });
+
+  it("run the month-end job in the morning and the timer check in both slots", () => {
+    expect(CRON_JOBS.morning.map((j) => j.name)).toEqual(["month-end", "forgotten-timer"]);
+    expect(CRON_JOBS.evening.map((j) => j.name)).toEqual(["forgotten-timer"]);
   });
 });

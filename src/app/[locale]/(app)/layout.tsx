@@ -26,12 +26,16 @@ export default async function AppLayout({
   const locale = await localeFrom(params);
   const session = await requirePageSession();
   const loginPath = getPathname({ locale, href: "/login" });
-  const [timer, weekStartsOn] = await Promise.all([getTimerState(getDb()), getSetting(getDb(), "timer.weekStartsOn")]);
+  const [timer, weekStartsOn, forgottenAfterHours] = await Promise.all([
+    getTimerState(getDb()),
+    getSetting(getDb(), "timer.weekStartsOn"),
+    getSetting(getDb(), "timer.forgottenAfterHours"),
+  ]);
 
   return (
     <ToastProvider>
       <WeekStartProvider weekStartsOn={weekStartsOn}>
-        <TimerProvider initial={timer}>
+        <TimerProvider initial={timer} forgottenAfterHours={forgottenAfterHours}>
           <div className="flex min-h-dvh">
             <Sidebar userName={session.user.name} loginPath={loginPath} />
             <div className="flex min-w-0 flex-1 flex-col">

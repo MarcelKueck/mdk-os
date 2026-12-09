@@ -15,6 +15,13 @@
       "when": 1796844942896,
       "tag": "0001_month_end",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796847571623,
+      "tag": "0002_automation",
+      "breakpoints": true
     }
   ]
 }

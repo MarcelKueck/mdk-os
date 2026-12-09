@@ -32,6 +32,8 @@ export type TimerDraft = {
 
 type TimerContextValue = {
   running: EntryRow | null;
+  /** The setting: a timer running longer than this many hours gets a warning. */
+  forgottenAfterHours: number;
   options: ProjectOptionGroup[];
   lastProjectId: string | null;
   draft: TimerDraft;
@@ -72,7 +74,15 @@ const TITLE_MARK = "▶ ";
  * timer. Also owns the shortcuts (S, N, /), the tab title and the manual
  * entry dialog, which all work on every page.
  */
-export function TimerProvider({ initial, children }: { initial: TimerState; children: ReactNode }) {
+export function TimerProvider({
+  initial,
+  forgottenAfterHours,
+  children,
+}: {
+  initial: TimerState;
+  forgottenAfterHours: number;
+  children: ReactNode;
+}) {
   const t = useTranslations("timer");
   const router = useRouter();
   const run = useRunAction();
@@ -241,6 +251,7 @@ export function TimerProvider({ initial, children }: { initial: TimerState; chil
   const value = useMemo<TimerContextValue>(
     () => ({
       running,
+      forgottenAfterHours,
       options,
       lastProjectId,
       draft,
@@ -255,7 +266,7 @@ export function TimerProvider({ initial, children }: { initial: TimerState; chil
       openManualEntry,
       bindDescription,
     }),
-    [running, options, lastProjectId, draft, setDraft, draftBillable, pending, start, stop, toggle, continueEntry, updateRunning, openManualEntry, bindDescription],
+    [running, forgottenAfterHours, options, lastProjectId, draft, setDraft, draftBillable, pending, start, stop, toggle, continueEntry, updateRunning, openManualEntry, bindDescription],
   );
 
   return (

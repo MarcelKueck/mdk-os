@@ -41,7 +41,9 @@
     "TIMER_RUNNING": "Es läuft bereits ein Timer.",
     "NO_TIMER_RUNNING": "Es läuft kein Timer.",
     "AI_NOT_CONFIGURED": "Die KI ist nicht eingerichtet: Es fehlt der API-Schlüssel oder das Modell.",
-    "AI_FAILED": "Die KI-Beschreibung konnte nicht erstellt werden. Bitte versuche es noch einmal."
+    "AI_FAILED": "Die KI-Beschreibung konnte nicht erstellt werden. Bitte versuche es noch einmal.",
+    "MAIL_NOT_CONFIGURED": "E-Mail ist nicht eingerichtet: Es fehlen SMTP_HOST oder RESEND_API_KEY und MAIL_FROM.",
+    "MAIL_FAILED": "Die E-Mail konnte nicht gesendet werden. Prüfe die Zugangsdaten in der Server-Umgebung."
   },
   "auth": {
     "brand": "Engineering OS",
@@ -113,7 +115,8 @@
     "billable": "Abrechenbar",
     "notBillable": "Nicht abrechenbar",
     "elapsed": "Laufzeit",
-    "manualEntry": "Zeit nachtragen"
+    "manualEntry": "Zeit nachtragen",
+    "forgotten": "Läuft seit über {hours, plural, one {einer Stunde} other {# Stunden}}. Vergessen zu stoppen?"
   },
   "time": {
     "metaTitle": "Zeiten",
@@ -357,7 +360,6 @@
     "metaTitle": "Einstellungen",
     "label": "System",
     "title": "Einstellungen",
-    "later": "Monatsabschluss-E-Mail, Rechnungseinstellungen und die KI-Einstellungen folgen mit der nächsten Phase.",
     "account": {
       "title": "Konto",
       "name": "Name",
@@ -365,7 +367,10 @@
     },
     "language": {
       "title": "Sprache",
-      "interface": "Oberfläche"
+      "interface": "Oberfläche",
+      "interfaceHint": "Die App merkt sich die Wahl. Auch die E-Mails kommen in dieser Sprache.",
+      "defaultInvoiceLanguage": "Rechnungssprache neuer Kunden",
+      "defaultInvoiceLanguageHint": "Jeder Kunde hat seine eigene Rechnungssprache. Das hier ist der Vorschlag beim Anlegen."
     },
     "password": {
       "title": "Passwort ändern",
@@ -399,14 +404,87 @@
       "intro": "Zugangsdaten liegen nur in der Server-Umgebung. Hier steht, ob sie gesetzt sind.",
       "lexware": "Lexware Office",
       "claude": "Claude API",
-      "email": "E-Mail (SMTP)",
+      "email": "E-Mail",
       "connected": "Verbunden",
-      "notConnected": "Nicht verbunden"
+      "notConnected": "Nicht verbunden",
+      "claudeNoKey": "ANTHROPIC_API_KEY fehlt.",
+      "claudeNoModel": "Schlüssel gesetzt, aber kein Modell: Trage es unter KI-Beschreibungen ein oder setze AI_MODEL.",
+      "claudeModel": {
+        "settings": "Modell {model}, aus den Einstellungen",
+        "environment": "Modell {model}, aus AI_MODEL"
+      },
+      "emailVia": "Über {transport}, Absender {from}",
+      "emailMissing": "Es fehlen SMTP_HOST mit SMTP_USER und SMTP_PASSWORD, oder RESEND_API_KEY mit MAIL_FROM.",
+      "transport": {
+        "smtp": "SMTP",
+        "resend": "Resend"
+      },
+      "lexwareHint": "LEXWARE_API_KEY, für Rechnungsentwürfe in Lexware Office."
     },
     "texts": {
       "title": "Rechnungstexte",
       "description": "Einleitung, Zahlungsbedingung, Schlusstext, Steuerhinweise und die E-Mail an den Kunden, auf Deutsch und Englisch.",
       "open": "Texte bearbeiten"
+    },
+    "form": {
+      "save": "Speichern",
+      "saving": "Speichert …",
+      "saved": "Einstellungen gespeichert.",
+      "unchanged": "Nichts geändert."
+    },
+    "monthEnd": {
+      "title": "Monatsabschluss",
+      "intro": "Am Versandtag um 7 Uhr erstellt die App die fehlenden Rechnungen des Vormonats mit den KI-Beschreibungen und schickt die Zusammenfassung.",
+      "sendEmail": "Zusammenfassung per E-Mail senden",
+      "sendEmailHint": "Aus: Die Rechnungen entstehen trotzdem, nur die E-Mail entfällt.",
+      "recipient": "Empfänger",
+      "recipientHint": "Bekommt auch die Warnung bei vergessenem Timer.",
+      "sendDay": "Versandtag im Folgemonat",
+      "sendDayHint": "1 bis 28, jeweils um 7 Uhr. Klappt der Versand nicht, versucht es die App an den sechs Tagen danach erneut.",
+      "attachCsv": "Zeiteinträge des Monats als CSV anhängen",
+      "includeInvoiceTexts": "Rechnungstexte in die E-Mail aufnehmen",
+      "includeInvoiceTextsHint": "Als Klartext. Die Kopier-Knöpfe gibt es auf der Monatsseite.",
+      "test": "Testmail senden",
+      "testSending": "Sendet …",
+      "testHint": "Schickt die Zusammenfassung des Vormonats als Test an den Empfänger. Am Monat ändert sich nichts.",
+      "testUnavailable": "Für eine Testmail muss E-Mail eingerichtet sein, siehe Verbindungen.",
+      "testSent": "Testmail für {month} an {recipient} gesendet."
+    },
+    "invoicing": {
+      "title": "Rechnungen",
+      "intro": "Vorgaben für alle Kunden. Was beim Kunden eingetragen ist, geht vor. Änderungen gelten für alle Rechnungen, die noch nicht abgerechnet sind.",
+      "invoiceDate": "Rechnungsdatum",
+      "invoiceDateOptions": {
+        "first_of_next_month": "1. des Folgemonats",
+        "last_of_month": "Letzter Tag des Monats"
+      },
+      "paymentTermDays": "Zahlungsziel in Tagen",
+      "vatRatePercent": "USt-Satz im Inland (%)",
+      "vatRatePercentHint": "Für Kunden mit Reverse Charge und im Drittland gilt 0 %.",
+      "roundingRule": "Rundung der abgerechneten Stunden",
+      "roundingRuleHint": "Einmal pro Projekt und Monat.",
+      "unitLabelDe": "Einheit auf Deutsch",
+      "unitLabelEn": "Einheit auf Englisch"
+    },
+    "ai": {
+      "title": "KI-Beschreibungen",
+      "autoGenerate": "Beschreibungen beim Erstellen einer Rechnung schreiben",
+      "autoGenerateHint": "Aus: Dort steht die Leistungsbeschreibung des Projekts, bis du „Mit KI schreiben“ wählst.",
+      "model": "Modell",
+      "modelHint": "Claude-Modell-ID. Leer lassen für AI_MODEL aus der Server-Umgebung: {model}.",
+      "modelHintNone": "Claude-Modell-ID. Leer lassen für AI_MODEL aus der Server-Umgebung, das nicht gesetzt ist.",
+      "styleNotes": "Stilhinweise",
+      "styleNotesHint": "Zusätzliche Vorgaben für alle Beschreibungen, zum Beispiel bevorzugte Begriffe."
+    },
+    "timer": {
+      "title": "Timer",
+      "forgottenAfterHours": "Warnung bei vergessenem Timer nach Stunden",
+      "forgottenAfterHoursHint": "Die Zeitleiste zeigt dann ein Warnzeichen. Mit eingerichteter E-Mail kommt pro Timer eine Nachricht, morgens oder abends.",
+      "weekStartsOn": "Woche beginnt am",
+      "weekStartsOnOptions": {
+        "0": "Sonntag",
+        "1": "Montag"
+      }
     }
   },
   "notFound": {
@@ -796,6 +874,62 @@
       "body": "Inhalt",
       "create": "Anlegen",
       "remove": "Überschreibung entfernen"
+    }
+  },
+  "email": {
+    "monthEnd": {
+      "subject": "Monatsabschluss {month}: {hours} h, {net} € netto",
+      "subjectIncomplete": "{subject} (unvollständig)",
+      "subjectTest": "Test: {subject}",
+      "label": "Monatsabschluss",
+      "testNote": "Testmail aus den Einstellungen: So sieht die Zusammenfassung aus. Am Monatsende kommt sie zusammen mit den neu erstellten Rechnungen.",
+      "lead": "{billed} h abrechenbar, {net} netto, {gross} brutto.",
+      "leadEmpty": "Keine abrechenbaren Stunden in diesem Monat.",
+      "hours": "Abrechenbar erfasst {tracked} h, nicht abrechenbar {nonBillable} h.",
+      "incomplete": "Unvollständig: Für mindestens ein Projekt fehlt der Stundensatz. Diese Beträge fehlen in den Summen.",
+      "columns": {
+        "project": "Projekt",
+        "billed": "Abgerechnet (h)",
+        "rate": "Satz (€)",
+        "net": "Netto (€)"
+      },
+      "tracked": "erfasst {tracked} h",
+      "noRate": "kein Satz",
+      "projectLine": "{project}: {billed} h × {rate} = {net}, erfasst {tracked} h",
+      "projectLineNoRate": "{project}: {billed} h, kein Stundensatz, erfasst {tracked} h",
+      "totalsLine": "Netto {net} · USt {vat} · Brutto {gross}",
+      "missingTotals": "Ohne Stundensatz keine Beträge.",
+      "invoicedAs": "abgerechnet als {number}",
+      "openKit": "Rechnung für {client} öffnen",
+      "total": "Gesamt",
+      "totalLine": "{billed} h · {net} netto · {gross} brutto",
+      "nonBillable": "Nicht abrechenbar",
+      "noProject": "Ohne Projekt",
+      "checks": "Prüfungen",
+      "checksOk": "Alles in Ordnung: keine offenen Punkte.",
+      "runningTimer": "Ein Timer läuft seit {start}.",
+      "noProjectCount": "{count, plural, one {# Eintrag} other {# Einträge}} ohne Projekt",
+      "noDescriptionCount": "{count, plural, one {# Eintrag} other {# Einträge}} ohne Beschreibung",
+      "overlapsCount": "{count, plural, one {# Eintrag überschneidet sich} other {# Einträge überschneiden sich}} mit anderen",
+      "missingRate": "Ohne Stundensatz: {projects}",
+      "openMonth": "Monat öffnen",
+      "textsTitle": "Rechnungstexte: {client}",
+      "csvAttached": "Die Zeiteinträge des Monats hängen als CSV-Datei an.",
+      "footer": "Gesendet von MDK OS. Empfänger und Versand stellst du in den <settings>Einstellungen</settings> ein.",
+      "csvName": "zeiten_{period}.csv"
+    },
+    "forgottenTimer": {
+      "subject": "Der Timer läuft seit {hours, plural, one {einer Stunde} other {# Stunden}}",
+      "label": "Timer",
+      "heading": "Läuft der Timer noch zu Recht?",
+      "body": "Der Timer läuft seit {start}, also seit {hours, plural, one {einer Stunde} other {# Stunden}}.",
+      "entry": "Eintrag: {description}",
+      "noDescription": "ohne Beschreibung",
+      "project": "Projekt: {project}",
+      "noProject": "ohne Projekt",
+      "hint": "Falls du vergessen hast, ihn zu stoppen: stoppe ihn und korrigiere die Endzeit in der Liste.",
+      "open": "Zum Timer",
+      "footer": "Diese Warnung kommt einmal pro Timer, sobald er länger als {hours, plural, one {eine Stunde} other {# Stunden}} läuft. Die Grenze stellst du in den <settings>Einstellungen</settings> ein."
     }
   }
 }

@@ -566,8 +566,8 @@ async function writeReport(
     });
 }
 
-/** Closed once every kit of the month is invoiced; otherwise sent or open. */
-async function refreshReportStatus(tx: DbOrTx, period: Period, now: Date): Promise<void> {
+/** Closed once every kit of the month is invoiced; otherwise sent or open. Also used by the month-end job. */
+export async function refreshReportStatus(tx: DbOrTx, period: Period, now: Date): Promise<void> {
   const kits = await tx.select({ status: invoiceKits.status }).from(invoiceKits).where(eq(invoiceKits.period, period));
   const [report] = await tx.select().from(monthReports).where(eq(monthReports.period, period));
   const closed = kits.length > 0 && kits.every((k) => k.status === "invoiced");

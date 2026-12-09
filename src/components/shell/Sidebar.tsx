@@ -47,7 +47,7 @@ export function Sidebar({ userName, loginPath }: { userName: string; loginPath: 
       <div className="flex flex-col gap-3 border-t border-border p-4">
         <p className="truncate text-xs text-text-tertiary">{userName}</p>
         <div className="flex items-center justify-between">
-          <LocaleToggle />
+          <LocaleToggle remember />
           <SignOutButton iconOnly loginPath={loginPath} className="h-8 w-8 justify-center rounded-full hover:bg-bg-elevated" />
         </div>
       </div>

@@ -37,8 +37,10 @@ export const monthReports = pgTable(
     status: monthReportStatusEnum("status").notNull().default("open"),
     generatedAt: timestamp("generated_at", { withTimezone: true }),
     emailedAt: timestamp("emailed_at", { withTimezone: true }),
-    /** The summary as it was sent. */
+    /** The summary and checks as the month-end job saw them, and sent them when emailed_at is set. Set once the job is done. */
     snapshot: jsonb("snapshot"),
+    /** When a month-end run started on this month; another run waits until it finishes or is 15 minutes old. */
+    jobStartedAt: timestamp("job_started_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
