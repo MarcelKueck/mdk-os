@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { BottomNav } from "@/components/shell/BottomNav";
 import { Sidebar } from "@/components/shell/Sidebar";
-import { TimerBarPlaceholder, TimerFabPlaceholder } from "@/components/shell/TimerPlaceholder";
+import { ToastProvider } from "@/components/ui/Toast";
+import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { localeFrom } from "@/i18n/locale";
 import { requirePageSession } from "@/lib/auth/session";
+import { TimerBar, TimerFab } from "@/modules/time/components/TimerBar";
+import { TimerProvider } from "@/modules/time/components/TimerProvider";
+import { getTimerState } from "@/modules/time/service";
 
 // Session-dependent: never prerendered.
 export const dynamic = "force-dynamic";
@@ -20,17 +24,22 @@ export default async function AppLayout({
   const locale = await localeFrom(params);
   const session = await requirePageSession();
   const loginPath = getPathname({ locale, href: "/login" });
+  const timer = await getTimerState(getDb());
 
   return (
-    <div className="flex min-h-dvh">
-      <Sidebar userName={session.user.name} loginPath={loginPath} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TimerBarPlaceholder />
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-12 lg:px-8">
-          {children}
-        </main>
-      </div>
-      <BottomNav center={<TimerFabPlaceholder />} />
-    </div>
+    <ToastProvider>
+      <TimerProvider initial={timer}>
+        <div className="flex min-h-dvh">
+          <Sidebar userName={session.user.name} loginPath={loginPath} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <TimerBar />
+            <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-12 lg:px-8">
+              {children}
+            </main>
+          </div>
+          <BottomNav center={<TimerFab />} />
+        </div>
+      </TimerProvider>
+    </ToastProvider>
   );
 }

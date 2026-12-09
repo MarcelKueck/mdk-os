@@ -36,6 +36,12 @@ pnpm install
 pnpm db:migrate
 ```
 
+Optionally create the existing clients and projects (4motionsports, Kürschners, MDK intern):
+
+```bash
+pnpm db:seed
+```
+
 ```bash
 pnpm dev
 ```
@@ -57,6 +63,7 @@ Docker creates three databases: `mdk_os` for development, `mdk_os_test` for Vite
 | `pnpm e2e`         | Playwright smoke test against the production build on port 3200      |
 | `pnpm db:generate` | Creates a migration in `drizzle/` from the schema files              |
 | `pnpm db:migrate`  | Applies pending migrations to `DATABASE_URL`                         |
+| `pnpm db:seed`     | Creates the seed clients, contacts and projects in `DATABASE_URL`; skips what exists, so it can run again |
 | `pnpm db:studio`   | Drizzle Studio for `DATABASE_URL`                                    |
 
 The smoke test runs the production build, so build first:
@@ -87,6 +94,14 @@ pnpm exec playwright install chromium
 
 API keys for Lexware, Claude and email arrive with later phases and stay in environment variables. The settings page shows only whether each is set.
 
+## Time tracking
+
+- **Timer**: the bar at the top of every page. Enter starts it, the description, project and billable flag can change while it runs. On a phone, the round button in the bottom navigation starts and stops it.
+- **Keyboard**: `S` starts or stops the timer, `N` opens "Zeit nachtragen", `/` jumps to the description. They do nothing while you type in a field or a dialog is open.
+- **Editing**: every value in the list is edited in place and saved on Enter or when the field loses focus; Escape discards. Times take `9:30`, `930` or `21:15`, durations `1:30`, `1,5` or `90m`.
+- **CSV export**: "CSV-Export" on the Zeiten page downloads the entries of the current filter. German exports use `;` and decimal commas for Excel, English ones `,` and decimal points; both are UTF-8 with a byte order mark.
+- **Moving from Clockify**: in Clockify, open Reports → Detailed, choose the whole period and export as CSV. Then use "Clockify-Import" on the Zeiten page: it matches clients and projects by name, offers to create the missing ones, and skips entries that already exist, so importing the same file twice is safe.
+
 ## Deployment
 
 The app is a standard Node server with no platform-specific code, so Vercel and a small VPS work the same way.
@@ -97,6 +112,7 @@ The app is a standard Node server with no platform-specific code, so Vercel and 
 4. Apply migrations with `pnpm db:migrate` before the new version starts. The build does not run them.
 5. Start with `pnpm start`. `GET /api/health` answers 200 once the database is reachable.
 6. Open `/de/einrichten`, enter `SETUP_TOKEN`, create the account and set up two-factor login. Then remove `SETUP_TOKEN`.
+   Optionally run `pnpm db:seed` once with the production `DATABASE_URL` to create the existing clients and projects.
 7. Schedule the two cron routes, each once a day, with `Authorization: Bearer <CRON_SECRET>`:
 
 ```bash

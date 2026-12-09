@@ -13,22 +13,15 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { languageEnum } from "../../db/enums";
+import { PROJECT_STATUSES, ROUNDING_RULES, SALUTATIONS, TAX_CASES } from "./constants";
 
-export const TAX_CASES = ["domestic", "eu_reverse_charge", "third_country"] as const;
-export type TaxCase = (typeof TAX_CASES)[number];
+export { PROJECT_STATUSES, ROUNDING_RULES, SALUTATIONS, TAX_CASES } from "./constants";
+export type { ProjectStatus, RoundingRule, Salutation, TaxCase } from "./constants";
+
 export const taxCaseEnum = pgEnum("tax_case", TAX_CASES);
-
 /** How billed hours are rounded, once per project and month. */
-export const ROUNDING_RULES = ["none", "up_15", "up_30", "up_60"] as const;
-export type RoundingRule = (typeof ROUNDING_RULES)[number];
 export const roundingRuleEnum = pgEnum("rounding_rule", ROUNDING_RULES);
-
-export const PROJECT_STATUSES = ["active", "paused", "done"] as const;
-export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export const projectStatusEnum = pgEnum("project_status", PROJECT_STATUSES);
-
-export const SALUTATIONS = ["mr", "ms", "none"] as const;
-export type Salutation = (typeof SALUTATIONS)[number];
 export const salutationEnum = pgEnum("salutation", SALUTATIONS);
 
 const timestamps = {

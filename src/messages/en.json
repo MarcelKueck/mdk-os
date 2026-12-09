@@ -101,33 +101,253 @@
   },
   "timer": {
     "label": "Timer",
+    "description": "Description",
     "descriptionPlaceholder": "What are you working on?",
     "project": "Project",
-    "noProject": "No project",
     "start": "Start",
     "stop": "Stop",
-    "comingSoon": "The timer arrives with phase 1."
+    "since": "since",
+    "startTime": "Start time",
+    "billable": "Billable",
+    "notBillable": "Not billable",
+    "elapsed": "Running time",
+    "manualEntry": "Add time"
   },
   "time": {
     "metaTitle": "Time",
     "label": "Time tracking",
     "title": "Time",
     "emptyTitle": "No entries yet",
-    "emptyBody": "Timer, manual entries and the Clockify import arrive with phase 1."
+    "emptyBody": "Start the timer above, add time with N or import your Clockify data.",
+    "emptyFilteredTitle": "No entries",
+    "emptyFilteredBody": "There are no entries for this filter and date range.",
+    "import": "Clockify import",
+    "export": "CSV export",
+    "list": {
+      "thisWeek": "This week",
+      "lastWeek": "Last week",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "weekTotal": "Week",
+      "dayTotalLabel": "Day total {hours} hours",
+      "summary": "{count, plural, one {# entry} other {# entries}}",
+      "billableTotal": "billable",
+      "older": "Load older entries"
+    },
+    "filters": {
+      "label": "Filter entries",
+      "client": "Client",
+      "allClients": "All clients",
+      "project": "Project",
+      "allProjects": "All projects",
+      "from": "From",
+      "to": "To",
+      "billable": "Billable status",
+      "billableAll": "All entries",
+      "billableYes": "Billable",
+      "billableNo": "Not billable",
+      "reset": "Reset"
+    },
+    "entry": {
+      "description": "Description",
+      "noDescription": "No description",
+      "start": "Start",
+      "end": "End",
+      "duration": "Duration",
+      "changeDate": "Change date",
+      "overlap": "Overlaps another entry",
+      "locked": "Locked, the month is invoiced",
+      "billed": "Invoiced",
+      "continue": "Continue “{description}”",
+      "continueShort": "Continue",
+      "duplicate": "Duplicate “{description}”",
+      "duplicateShort": "Duplicate",
+      "delete": "Delete “{description}”",
+      "deleteShort": "Delete",
+      "deleted": "Entry deleted",
+      "undo": "Undo",
+      "restored": "Entry restored",
+      "duplicated": "Copy created"
+    },
+    "manual": {
+      "title": "Add time",
+      "intro": "With start and end, or just a duration.",
+      "date": "Date",
+      "description": "Description",
+      "start": "Start",
+      "end": "End",
+      "or": "or",
+      "duration": "Duration",
+      "durationHint": "1:30, 1.5 or 90m",
+      "submit": "Add entry",
+      "created": "Entry saved"
+    }
   },
   "clients": {
     "metaTitle": "Clients",
     "label": "CRM",
     "title": "Clients",
     "emptyTitle": "No clients yet",
-    "emptyBody": "Clients with contacts and invoicing details arrive with phase 1."
+    "emptyBody": "Add the first client. Projects, time and invoices hang off it.",
+    "new": "New client",
+    "showArchived": "Show archived",
+    "hideArchived": "Hide archived",
+    "archived": "Archived",
+    "columns": {
+      "name": "Client",
+      "customerNumber": "Customer no.",
+      "rate": "Hourly rate",
+      "projects": "Projects",
+      "month": "Hours this month"
+    },
+    "detail": {
+      "label": "Client",
+      "customerNumber": "Customer no. {number}",
+      "hours": "Hours",
+      "thisMonth": "This month",
+      "thisYear": "This year",
+      "billable": "{hours} h billable",
+      "masterData": "Master data",
+      "invoicing": "Invoicing defaults",
+      "rate": "Hourly rate",
+      "paymentTerm": "Payment term",
+      "days": "{days, plural, one {# day} other {# days}}",
+      "default": "Default: {value}",
+      "projects": "Projects",
+      "noProjects": "No projects yet.",
+      "contacts": "Contacts",
+      "noNotes": "No notes."
+    },
+    "fields": {
+      "name": "Name",
+      "nameHint": "In full, as on the invoice, e.g. “4motionsports GmbH”.",
+      "legalForm": "Legal form",
+      "address": "Address",
+      "vatId": "VAT ID",
+      "customerNumber": "Customer number (Lexware)",
+      "invoiceLanguage": "Invoice language",
+      "taxCase": "Tax case",
+      "defaultHourlyRate": "Hourly rate in €",
+      "paymentTermDays": "Payment term in days",
+      "roundingRule": "Rounding of hours",
+      "notes": "Notes"
+    },
+    "form": {
+      "titleNew": "New client",
+      "titleEdit": "Edit client",
+      "sectionMaster": "Master data",
+      "sectionInvoicing": "Invoicing defaults",
+      "invoicingHint": "Empty fields use the values from the settings.",
+      "rateHint": "Projects can have their own rate.",
+      "defaultValue": "Default ({value})",
+      "create": "Add client"
+    },
+    "conflict": {
+      "name": "A client with this name already exists.",
+      "customerNumber": "This customer number is already taken."
+    },
+    "actions": {
+      "edit": "Edit",
+      "archive": "Archive",
+      "unarchive": "Restore",
+      "delete": "Delete",
+      "deleteInUse": "Clients with projects can't be deleted. Archive the client instead.",
+      "deleteTitle": "Delete client?",
+      "deleteBody": "“{name}” and its contacts will be deleted for good."
+    },
+    "toast": {
+      "created": "Client added",
+      "archived": "Client archived",
+      "unarchived": "Client restored",
+      "deleted": "Client deleted"
+    }
   },
   "projects": {
     "metaTitle": "Projects",
     "label": "CRM",
     "title": "Projects",
     "emptyTitle": "No projects yet",
-    "emptyBody": "Projects with rate, budget and invoice texts arrive with phase 1."
+    "emptyBody": "Add a project to track time on it.",
+    "emptyBodyNoClients": "Projects belong to a client. Add a client first.",
+    "toClients": "Go to clients",
+    "new": "New project",
+    "showArchived": "Show archived",
+    "hideArchived": "Hide archived",
+    "archived": "Archived",
+    "notBillable": "Not billable",
+    "budgetLabel": "Budget of {name}",
+    "columns": {
+      "name": "Project",
+      "status": "Status",
+      "rate": "Hourly rate",
+      "budget": "Budget",
+      "month": "Month",
+      "total": "Total"
+    },
+    "detail": {
+      "label": "Project",
+      "hours": "Hours",
+      "thisMonth": "Month",
+      "thisYear": "Year",
+      "total": "Total",
+      "billable": "{hours} billable",
+      "billing": "Billing",
+      "fromClient": "from client",
+      "yes": "Yes",
+      "no": "No",
+      "recent": "Recent entries",
+      "allEntries": "All entries",
+      "noEntries": "No time on this project yet.",
+      "noDescription": "No description",
+      "texts": "Invoice texts",
+      "invoiceTitle": "Item title",
+      "scopeNote": "Scope note",
+      "closingNote": "Project note in the closing text",
+      "rate": "Hourly rate",
+      "budget": "Budget"
+    },
+    "fields": {
+      "client": "Client",
+      "name": "Name",
+      "status": "Status",
+      "hourlyRate": "Hourly rate in €",
+      "budgetHours": "Budget in hours",
+      "billableDefault": "Billable by default",
+      "invoiceTitleDe": "Item title (German)",
+      "invoiceTitleEn": "Item title (English)",
+      "scopeNoteDe": "Scope note (German)",
+      "scopeNoteEn": "Scope note (English)",
+      "closingNoteDe": "Project note (German)",
+      "closingNoteEn": "Project note (English)"
+    },
+    "form": {
+      "titleNew": "New project",
+      "titleEdit": "Edit project",
+      "rateFromClient": "Empty: the client's rate, {rate}.",
+      "rateNone": "The client has no hourly rate yet.",
+      "budgetHint": "Optional, for the progress bar.",
+      "billableHint": "New time on this project is billable.",
+      "sectionTexts": "Invoice texts",
+      "textsHint": "Feed the invoice kit: the item title, the standing scope note and an optional note in the closing text.",
+      "create": "Add project"
+    },
+    "conflict": {
+      "name": "This client already has a project with this name."
+    },
+    "actions": {
+      "edit": "Edit",
+      "archive": "Archive",
+      "unarchive": "Restore",
+      "delete": "Delete",
+      "deleteTitle": "Delete project?",
+      "deleteBody": "“{name}” will be deleted for good. Projects with time entries can't be deleted, only archived."
+    },
+    "toast": {
+      "created": "Project added",
+      "archived": "Project archived",
+      "unarchived": "Project restored",
+      "deleted": "Project deleted"
+    }
   },
   "settings": {
     "metaTitle": "Settings",
@@ -184,5 +404,138 @@
     "title": "Page not found.",
     "body": "This address doesn't exist in MDK OS.",
     "cta": "Go to time"
+  },
+  "fieldErrors": {
+    "required": "Please fill this in.",
+    "invalid": "That doesn't look right.",
+    "tooLong": "That is too long.",
+    "decimal": "Enter a number with at most two decimals, e.g. 80.00.",
+    "duration": "Enter a duration like 1:30, 1.5 or 90m, at most 24 hours.",
+    "time": "Enter a time like 9:30, 930 or 21:15.",
+    "date": "Please enter a valid date.",
+    "range": "The value is out of range.",
+    "future": "The start can't be in the future.",
+    "needsStart": "Add a start time before setting an end time."
+  },
+  "picker": {
+    "noProject": "No project",
+    "choose": "Choose a project",
+    "search": "Search project or client …",
+    "empty": "No project found.",
+    "archived": "archived"
+  },
+  "colors": {
+    "label": "Colour",
+    "inherit": "Same as client",
+    "custom": "Custom colour",
+    "blue": "Blue",
+    "green": "Green",
+    "amber": "Amber",
+    "pink": "Pink",
+    "violet": "Violet",
+    "cyan": "Cyan",
+    "yellow": "Yellow",
+    "orange": "Orange",
+    "grey": "Grey"
+  },
+  "enums": {
+    "language": {
+      "de": "German",
+      "en": "English"
+    },
+    "taxCase": {
+      "domestic": "Domestic",
+      "eu_reverse_charge": "EU, reverse charge",
+      "third_country": "Non-EU"
+    },
+    "rounding": {
+      "none": "No rounding",
+      "up_15": "Up to the next quarter hour",
+      "up_30": "Up to the next half hour",
+      "up_60": "Up to the next full hour"
+    },
+    "salutation": {
+      "mr": "Mr",
+      "ms": "Ms",
+      "none": "No salutation"
+    },
+    "projectStatus": {
+      "active": "Active",
+      "paused": "Paused",
+      "done": "Done"
+    }
+  },
+  "timeImport": {
+    "metaTitle": "Clockify import",
+    "label": "Time tracking",
+    "title": "Clockify import",
+    "intro": "Brings your Clockify time over once, from the detailed report. Clients and projects are matched by name; missing ones can be created. Importing the same file again adds nothing twice.",
+    "back": "Back to time",
+    "step1": "1 · Choose the file",
+    "howTo1": "In Clockify: Reports → Detailed.",
+    "howTo2": "Pick the whole period, e.g. “This year” or a custom range.",
+    "howTo3": "Export → “Save as CSV”.",
+    "choose": "Choose CSV file",
+    "chooseHint": "Detailed report, German or English, up to 10 MB",
+    "reading": "Reading the file …",
+    "fileErrors": {
+      "empty": "The file is empty.",
+      "format": "This is not a Clockify detailed report. Columns such as start date and duration are missing.",
+      "tooLarge": "The file is larger than 10 MB. Export it in several periods."
+    },
+    "step2": "2 · Check the mapping",
+    "entries": "Entries",
+    "hours": "Hours",
+    "range": "Period",
+    "duplicates": "Already there",
+    "duplicatesHint": "will be skipped",
+    "dateOrder": "Date format",
+    "dateOrders": {
+      "dmy": "Day.Month.Year (31.12.2026)",
+      "mdy": "Month/Day/Year (12/31/2026)",
+      "ymd": "Year-Month-Day (2026-12-31)"
+    },
+    "dateOrderAmbiguous": "The file doesn't make this clear. Please check.",
+    "invalidRows": "{count, plural, one {# row could not be read and will be skipped (line {lines}).} other {# rows could not be read and will be skipped (lines {lines}).}}",
+    "clockifyProject": "In Clockify",
+    "target": "In MDK OS",
+    "targetFor": "Target for “{project}”",
+    "noProject": "No project",
+    "noClient": "No client",
+    "create": "Create “{project}”",
+    "none": "Import without project",
+    "summary": "{count, plural, =0 {Nothing new to import.} one {# new entry will be imported.} other {# new entries will be imported.}}",
+    "importing": "Importing …",
+    "submit": "Import",
+    "doneTitle": "3 · Done",
+    "done": "{count, plural, one {# entry imported.} other {# entries imported.}}",
+    "imported": "Imported",
+    "invalid": "Unreadable",
+    "created": "Created",
+    "createdHint": "clients / projects",
+    "toTime": "Go to time",
+    "existing": "Existing clients:"
+  },
+  "contacts": {
+    "empty": "No contacts yet.",
+    "billing": "Invoices",
+    "add": "Add contact",
+    "edit": "Edit {name}",
+    "delete": "Delete {name}",
+    "created": "Contact added",
+    "deleted": "Contact deleted",
+    "deleteTitle": "Delete contact?",
+    "deleteConfirm": "Delete",
+    "deleteBody": "“{name}” will be deleted for good.",
+    "titleNew": "New contact",
+    "titleEdit": "Edit contact",
+    "fields": {
+      "salutation": "Salutation",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "isBillingContact": "Contact for invoices",
+      "isBillingContactHint": "Addressed in the invoice email. One per client."
+    }
   }
 }

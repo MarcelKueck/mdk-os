@@ -101,33 +101,253 @@
   },
   "timer": {
     "label": "Timer",
+    "description": "Beschreibung",
     "descriptionPlaceholder": "Woran arbeitest du?",
     "project": "Projekt",
-    "noProject": "Ohne Projekt",
     "start": "Start",
     "stop": "Stopp",
-    "comingSoon": "Der Timer kommt mit Phase 1."
+    "since": "seit",
+    "startTime": "Startzeit",
+    "billable": "Abrechenbar",
+    "notBillable": "Nicht abrechenbar",
+    "elapsed": "Laufzeit",
+    "manualEntry": "Zeit nachtragen"
   },
   "time": {
     "metaTitle": "Zeiten",
     "label": "Zeiterfassung",
     "title": "Zeiten",
     "emptyTitle": "Noch keine Einträge",
-    "emptyBody": "Timer, manuelle Einträge und der Clockify-Import kommen mit Phase 1."
+    "emptyBody": "Starte den Timer oben, trage Zeit mit N nach oder importiere deine Clockify-Daten.",
+    "emptyFilteredTitle": "Keine Einträge",
+    "emptyFilteredBody": "Für diesen Filter und Zeitraum gibt es keine Einträge.",
+    "import": "Clockify-Import",
+    "export": "CSV-Export",
+    "list": {
+      "thisWeek": "Diese Woche",
+      "lastWeek": "Letzte Woche",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "weekTotal": "Woche",
+      "dayTotalLabel": "Tagessumme {hours} Stunden",
+      "summary": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "billableTotal": "davon abrechenbar",
+      "older": "Ältere Einträge laden"
+    },
+    "filters": {
+      "label": "Einträge filtern",
+      "client": "Kunde",
+      "allClients": "Alle Kunden",
+      "project": "Projekt",
+      "allProjects": "Alle Projekte",
+      "from": "Von",
+      "to": "Bis",
+      "billable": "Abrechenbarkeit",
+      "billableAll": "Alle Einträge",
+      "billableYes": "Abrechenbar",
+      "billableNo": "Nicht abrechenbar",
+      "reset": "Zurücksetzen"
+    },
+    "entry": {
+      "description": "Beschreibung",
+      "noDescription": "Ohne Beschreibung",
+      "start": "Start",
+      "end": "Ende",
+      "duration": "Dauer",
+      "changeDate": "Datum ändern",
+      "overlap": "Überschneidet sich mit einem anderen Eintrag",
+      "locked": "Gesperrt, der Monat ist abgerechnet",
+      "billed": "Abgerechnet",
+      "continue": "„{description}“ fortsetzen",
+      "continueShort": "Fortsetzen",
+      "duplicate": "„{description}“ duplizieren",
+      "duplicateShort": "Duplizieren",
+      "delete": "„{description}“ löschen",
+      "deleteShort": "Löschen",
+      "deleted": "Eintrag gelöscht",
+      "undo": "Rückgängig",
+      "restored": "Eintrag wiederhergestellt",
+      "duplicated": "Kopie angelegt"
+    },
+    "manual": {
+      "title": "Zeit nachtragen",
+      "intro": "Mit Start und Ende oder nur mit einer Dauer.",
+      "date": "Datum",
+      "description": "Beschreibung",
+      "start": "Start",
+      "end": "Ende",
+      "or": "oder",
+      "duration": "Dauer",
+      "durationHint": "1:30, 1,5 oder 90m",
+      "submit": "Eintragen",
+      "created": "Eintrag gespeichert"
+    }
   },
   "clients": {
     "metaTitle": "Kunden",
     "label": "CRM",
     "title": "Kunden",
     "emptyTitle": "Noch keine Kunden",
-    "emptyBody": "Kunden mit Kontakten und Rechnungsdaten kommen mit Phase 1."
+    "emptyBody": "Lege den ersten Kunden an. Projekte, Zeiten und Rechnungen hängen daran.",
+    "new": "Neuer Kunde",
+    "showArchived": "Archivierte anzeigen",
+    "hideArchived": "Archivierte ausblenden",
+    "archived": "Archiviert",
+    "columns": {
+      "name": "Kunde",
+      "customerNumber": "Kundennr.",
+      "rate": "Stundensatz",
+      "projects": "Projekte",
+      "month": "Stunden im Monat"
+    },
+    "detail": {
+      "label": "Kunde",
+      "customerNumber": "Kundennr. {number}",
+      "hours": "Stunden",
+      "thisMonth": "Dieser Monat",
+      "thisYear": "Dieses Jahr",
+      "billable": "davon {hours} h abrechenbar",
+      "masterData": "Stammdaten",
+      "invoicing": "Rechnungsvorgaben",
+      "rate": "Stundensatz",
+      "paymentTerm": "Zahlungsziel",
+      "days": "{days, plural, one {# Tag} other {# Tage}}",
+      "default": "Standard: {value}",
+      "projects": "Projekte",
+      "noProjects": "Noch keine Projekte.",
+      "contacts": "Kontakte",
+      "noNotes": "Keine Notizen."
+    },
+    "fields": {
+      "name": "Name",
+      "nameHint": "Vollständig, wie auf der Rechnung, z. B. „4motionsports GmbH“.",
+      "legalForm": "Rechtsform",
+      "address": "Anschrift",
+      "vatId": "USt-IdNr.",
+      "customerNumber": "Kundennummer (Lexware)",
+      "invoiceLanguage": "Rechnungssprache",
+      "taxCase": "Steuerfall",
+      "defaultHourlyRate": "Stundensatz in €",
+      "paymentTermDays": "Zahlungsziel in Tagen",
+      "roundingRule": "Rundung der Stunden",
+      "notes": "Notizen"
+    },
+    "form": {
+      "titleNew": "Neuer Kunde",
+      "titleEdit": "Kunde bearbeiten",
+      "sectionMaster": "Stammdaten",
+      "sectionInvoicing": "Rechnungsvorgaben",
+      "invoicingHint": "Leere Felder übernehmen die Werte aus den Einstellungen.",
+      "rateHint": "Projekte können einen eigenen Satz haben.",
+      "defaultValue": "Standard ({value})",
+      "create": "Kunde anlegen"
+    },
+    "conflict": {
+      "name": "Es gibt schon einen Kunden mit diesem Namen.",
+      "customerNumber": "Diese Kundennummer ist schon vergeben."
+    },
+    "actions": {
+      "edit": "Bearbeiten",
+      "archive": "Archivieren",
+      "unarchive": "Wiederherstellen",
+      "delete": "Löschen",
+      "deleteInUse": "Kunden mit Projekten können nicht gelöscht werden. Archiviere ihn stattdessen.",
+      "deleteTitle": "Kunden löschen?",
+      "deleteBody": "„{name}“ und seine Kontakte werden endgültig gelöscht."
+    },
+    "toast": {
+      "created": "Kunde angelegt",
+      "archived": "Kunde archiviert",
+      "unarchived": "Kunde wiederhergestellt",
+      "deleted": "Kunde gelöscht"
+    }
   },
   "projects": {
     "metaTitle": "Projekte",
     "label": "CRM",
     "title": "Projekte",
     "emptyTitle": "Noch keine Projekte",
-    "emptyBody": "Projekte mit Stundensatz, Budget und Rechnungstexten kommen mit Phase 1."
+    "emptyBody": "Lege ein Projekt an, um Zeiten darauf zu buchen.",
+    "emptyBodyNoClients": "Projekte gehören zu einem Kunden. Lege zuerst einen Kunden an.",
+    "toClients": "Zu den Kunden",
+    "new": "Neues Projekt",
+    "showArchived": "Archivierte anzeigen",
+    "hideArchived": "Archivierte ausblenden",
+    "archived": "Archiviert",
+    "notBillable": "Nicht abrechenbar",
+    "budgetLabel": "Budget von {name}",
+    "columns": {
+      "name": "Projekt",
+      "status": "Status",
+      "rate": "Stundensatz",
+      "budget": "Budget",
+      "month": "Monat",
+      "total": "Gesamt"
+    },
+    "detail": {
+      "label": "Projekt",
+      "hours": "Stunden",
+      "thisMonth": "Monat",
+      "thisYear": "Jahr",
+      "total": "Gesamt",
+      "billable": "{hours} abrechenbar",
+      "billing": "Abrechnung",
+      "fromClient": "vom Kunden",
+      "yes": "Ja",
+      "no": "Nein",
+      "recent": "Letzte Einträge",
+      "allEntries": "Alle Einträge",
+      "noEntries": "Noch keine Zeiten auf diesem Projekt.",
+      "noDescription": "Ohne Beschreibung",
+      "texts": "Rechnungstexte",
+      "invoiceTitle": "Positionstitel",
+      "scopeNote": "Leistungsbeschreibung",
+      "closingNote": "Projekthinweis im Schlusstext",
+      "rate": "Stundensatz",
+      "budget": "Budget"
+    },
+    "fields": {
+      "client": "Kunde",
+      "name": "Name",
+      "status": "Status",
+      "hourlyRate": "Stundensatz in €",
+      "budgetHours": "Budget in Stunden",
+      "billableDefault": "Standardmäßig abrechenbar",
+      "invoiceTitleDe": "Positionstitel (deutsch)",
+      "invoiceTitleEn": "Positionstitel (englisch)",
+      "scopeNoteDe": "Leistungsbeschreibung (deutsch)",
+      "scopeNoteEn": "Leistungsbeschreibung (englisch)",
+      "closingNoteDe": "Projekthinweis (deutsch)",
+      "closingNoteEn": "Projekthinweis (englisch)"
+    },
+    "form": {
+      "titleNew": "Neues Projekt",
+      "titleEdit": "Projekt bearbeiten",
+      "rateFromClient": "Leer: der Satz des Kunden, {rate}.",
+      "rateNone": "Der Kunde hat noch keinen Stundensatz.",
+      "budgetHint": "Optional, für den Fortschrittsbalken.",
+      "billableHint": "Neue Zeiten auf diesem Projekt sind abrechenbar.",
+      "sectionTexts": "Rechnungstexte",
+      "textsHint": "Fließen in das Rechnungskit: Titel der Position, stehende Leistungsbeschreibung und ein optionaler Hinweis im Schlusstext.",
+      "create": "Projekt anlegen"
+    },
+    "conflict": {
+      "name": "Dieser Kunde hat schon ein Projekt mit diesem Namen."
+    },
+    "actions": {
+      "edit": "Bearbeiten",
+      "archive": "Archivieren",
+      "unarchive": "Wiederherstellen",
+      "delete": "Löschen",
+      "deleteTitle": "Projekt löschen?",
+      "deleteBody": "„{name}“ wird endgültig gelöscht. Projekte mit Zeiten können nicht gelöscht werden, nur archiviert."
+    },
+    "toast": {
+      "created": "Projekt angelegt",
+      "archived": "Projekt archiviert",
+      "unarchived": "Projekt wiederhergestellt",
+      "deleted": "Projekt gelöscht"
+    }
   },
   "settings": {
     "metaTitle": "Einstellungen",
@@ -184,5 +404,138 @@
     "title": "Seite nicht gefunden.",
     "body": "Diese Adresse gibt es in MDK OS nicht.",
     "cta": "Zu den Zeiten"
+  },
+  "fieldErrors": {
+    "required": "Bitte ausfüllen.",
+    "invalid": "Das passt nicht.",
+    "tooLong": "Das ist zu lang.",
+    "decimal": "Bitte als Zahl mit höchstens zwei Nachkommastellen eingeben, z. B. 80,00.",
+    "duration": "Dauer als 1:30, 1,5 oder 90m eingeben, höchstens 24 Stunden.",
+    "time": "Uhrzeit als 9:30, 930 oder 21:15 eingeben.",
+    "date": "Bitte ein gültiges Datum eingeben.",
+    "range": "Der Wert liegt außerhalb des erlaubten Bereichs.",
+    "future": "Der Start darf nicht in der Zukunft liegen.",
+    "needsStart": "Für eine Endzeit braucht der Eintrag zuerst eine Startzeit."
+  },
+  "picker": {
+    "noProject": "Ohne Projekt",
+    "choose": "Projekt wählen",
+    "search": "Projekt oder Kunde suchen …",
+    "empty": "Kein Projekt gefunden.",
+    "archived": "archiviert"
+  },
+  "colors": {
+    "label": "Farbe",
+    "inherit": "Wie der Kunde",
+    "custom": "Eigene Farbe",
+    "blue": "Blau",
+    "green": "Grün",
+    "amber": "Bernstein",
+    "pink": "Pink",
+    "violet": "Violett",
+    "cyan": "Türkis",
+    "yellow": "Gelb",
+    "orange": "Orange",
+    "grey": "Grau"
+  },
+  "enums": {
+    "language": {
+      "de": "Deutsch",
+      "en": "Englisch"
+    },
+    "taxCase": {
+      "domestic": "Inland",
+      "eu_reverse_charge": "EU, Reverse Charge",
+      "third_country": "Drittland"
+    },
+    "rounding": {
+      "none": "Keine Rundung",
+      "up_15": "Auf die nächste Viertelstunde",
+      "up_30": "Auf die nächste halbe Stunde",
+      "up_60": "Auf die nächste volle Stunde"
+    },
+    "salutation": {
+      "mr": "Herr",
+      "ms": "Frau",
+      "none": "Ohne Anrede"
+    },
+    "projectStatus": {
+      "active": "Aktiv",
+      "paused": "Pausiert",
+      "done": "Abgeschlossen"
+    }
+  },
+  "timeImport": {
+    "metaTitle": "Clockify-Import",
+    "label": "Zeiterfassung",
+    "title": "Clockify-Import",
+    "intro": "Übernimmt deine Clockify-Zeiten einmalig aus dem detaillierten Bericht. Kunden und Projekte werden über den Namen zugeordnet; was es noch nicht gibt, kann angelegt werden. Ein zweiter Import derselben Datei legt nichts doppelt an.",
+    "back": "Zurück zu den Zeiten",
+    "step1": "1 · Datei wählen",
+    "howTo1": "In Clockify: Berichte → Detailliert.",
+    "howTo2": "Den gesamten Zeitraum wählen, z. B. „Dieses Jahr“ oder einen eigenen.",
+    "howTo3": "Exportieren → „Als CSV speichern“.",
+    "choose": "CSV-Datei wählen",
+    "chooseHint": "Detaillierter Bericht, deutsch oder englisch, bis 10 MB",
+    "reading": "Datei wird gelesen …",
+    "fileErrors": {
+      "empty": "Die Datei ist leer.",
+      "format": "Das ist kein detaillierter Bericht aus Clockify. Es fehlen Spalten wie Startdatum und Dauer.",
+      "tooLarge": "Die Datei ist größer als 10 MB. Exportiere sie in mehreren Zeiträumen."
+    },
+    "step2": "2 · Zuordnung prüfen",
+    "entries": "Einträge",
+    "hours": "Stunden",
+    "range": "Zeitraum",
+    "duplicates": "Schon vorhanden",
+    "duplicatesHint": "werden übersprungen",
+    "dateOrder": "Datumsformat",
+    "dateOrders": {
+      "dmy": "Tag.Monat.Jahr (31.12.2026)",
+      "mdy": "Monat/Tag/Jahr (12/31/2026)",
+      "ymd": "Jahr-Monat-Tag (2026-12-31)"
+    },
+    "dateOrderAmbiguous": "Aus der Datei nicht eindeutig erkennbar. Bitte prüfen.",
+    "invalidRows": "{count, plural, one {# Zeile konnte nicht gelesen werden und wird übersprungen (Zeile {lines}).} other {# Zeilen konnten nicht gelesen werden und werden übersprungen (Zeilen {lines}).}}",
+    "clockifyProject": "In Clockify",
+    "target": "In MDK OS",
+    "targetFor": "Ziel für „{project}“",
+    "noProject": "Ohne Projekt",
+    "noClient": "Ohne Kunde",
+    "create": "Neu anlegen: „{project}“",
+    "none": "Ohne Projekt importieren",
+    "summary": "{count, plural, =0 {Nichts Neues zu importieren.} one {# neuer Eintrag wird importiert.} other {# neue Einträge werden importiert.}}",
+    "importing": "Importiert …",
+    "submit": "Importieren",
+    "doneTitle": "3 · Fertig",
+    "done": "{count, plural, one {# Eintrag importiert.} other {# Einträge importiert.}}",
+    "imported": "Importiert",
+    "invalid": "Nicht lesbar",
+    "created": "Neu angelegt",
+    "createdHint": "Kunden / Projekte",
+    "toTime": "Zu den Zeiten",
+    "existing": "Vorhandene Kunden:"
+  },
+  "contacts": {
+    "empty": "Noch keine Kontakte.",
+    "billing": "Rechnung",
+    "add": "Kontakt hinzufügen",
+    "edit": "{name} bearbeiten",
+    "delete": "{name} löschen",
+    "created": "Kontakt angelegt",
+    "deleted": "Kontakt gelöscht",
+    "deleteTitle": "Kontakt löschen?",
+    "deleteConfirm": "Löschen",
+    "deleteBody": "„{name}“ wird endgültig gelöscht.",
+    "titleNew": "Neuer Kontakt",
+    "titleEdit": "Kontakt bearbeiten",
+    "fields": {
+      "salutation": "Anrede",
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "isBillingContact": "Ansprechpartner für Rechnungen",
+      "isBillingContactHint": "Wird in der Rechnungs-E-Mail angesprochen. Pro Kunde gibt es einen."
+    }
   }
 }
