@@ -1,5 +1,6 @@
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { forPostgresJs } from "./url";
 
 /**
  * One Postgres connection pool per server process, from DATABASE_URL.
@@ -18,7 +19,7 @@ function createSql(): postgres.Sql {
   if (!url) {
     throw new Error("DATABASE_URL is not set. See .env.example.");
   }
-  return postgres(url, {
+  return postgres(forPostgresJs(url), {
     max: Number(process.env.DATABASE_POOL_MAX ?? 5),
     prepare: false,
     onnotice: () => {},
