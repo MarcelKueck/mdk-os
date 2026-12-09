@@ -102,7 +102,8 @@ export { COLOR_PRESETS } from "./colors";
 
 // --- Clients -------------------------------------------------------------------
 
-function clientConflict(error: unknown): unknown {
+/** Unique violations on clients as the CONFLICT the form shows at its field. */
+export function clientConflict(error: unknown): unknown {
   if (isUniqueViolation(error, "clients_name_unique")) {
     return new ServiceError("CONFLICT", "A client with this name exists", { field: "name" });
   }

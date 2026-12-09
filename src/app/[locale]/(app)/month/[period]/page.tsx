@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { localeFrom } from "@/i18n/locale";
 import { aiKeyConfigured, effectiveModel } from "@/lib/ai";
 import { getSession, isFullyAuthenticated, requirePageSession } from "@/lib/auth/session";
+import { lexwareAppUrl, lexwareConfigured } from "@/lib/lexware";
 import { formatDecimal, formatMoney } from "@/lib/decimal";
 import { getSettings } from "@/lib/settings";
 import { addPeriods, isPeriod } from "@/lib/time-zone";
@@ -49,6 +50,7 @@ export default async function MonthPage({ params }: Props) {
   const [month, settings] = await Promise.all([getMonth(db, period), getSettings(db)]);
   const { summary, report } = month;
   const aiReady = aiKeyConfigured() && Boolean(effectiveModel(settings["ai.model"]));
+  const lexware = { connected: lexwareConfigured(), appUrl: lexwareAppUrl() };
   const generatable = month.withoutKit.filter((c) => !c.missingRate);
   const hasEntries = summary.clients.length > 0 || summary.nonBillable.length > 0;
   const billedHours = sumDecimals(summary.clients.flatMap((c) => c.positions.map((p) => p.quantity)));
@@ -141,7 +143,7 @@ export default async function MonthPage({ params }: Props) {
             ) : null}
 
             {month.kits.map((kit) => (
-              <KitCard key={kit.id} kit={kit} aiReady={aiReady} />
+              <KitCard key={kit.id} kit={kit} aiReady={aiReady} lexware={lexware} />
             ))}
 
             {month.kits.length === 0 && month.withoutKit.length === 0 ? (

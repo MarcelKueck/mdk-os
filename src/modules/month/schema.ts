@@ -64,7 +64,18 @@ export const invoiceKits = pgTable(
     totalVat: numeric("total_vat", { precision: 12, scale: 2 }),
     totalGross: numeric("total_gross", { precision: 12, scale: 2 }),
     invoiceNumber: text("invoice_number"),
+    /** The invoice created from this kit in Lexware Office, first as a draft. */
     lexwareInvoiceId: text("lexware_invoice_id"),
+    /** Lexware's voucher status as last seen: draft, open, paid, paidoff, voided. */
+    lexwareStatus: text("lexware_status"),
+    /** Lexware's own totals for the invoice, to compare with the kit's control totals. */
+    lexwareNet: numeric("lexware_net", { precision: 12, scale: 2 }),
+    lexwareGross: numeric("lexware_gross", { precision: 12, scale: 2 }),
+    /** From Lexware's payments: what is still open, and when it was paid in full. */
+    lexwareOpenAmount: numeric("lexware_open_amount", { precision: 12, scale: 2 }),
+    lexwarePaidAt: timestamp("lexware_paid_at", { withTimezone: true }),
+    /** When the app last asked Lexware about the invoice. */
+    lexwareCheckedAt: timestamp("lexware_checked_at", { withTimezone: true }),
     /** Entries changed after the kit was generated: its AI texts may need a new look. */
     stale: boolean("stale").notNull().default(false),
     /** When the texts were last generated. */
@@ -78,6 +89,9 @@ export const invoiceKits = pgTable(
     uniqueIndex("invoice_kits_invoice_number_unique")
       .on(t.invoiceNumber)
       .where(sql`${t.invoiceNumber} is not null`),
+    uniqueIndex("invoice_kits_lexware_invoice_unique")
+      .on(t.lexwareInvoiceId)
+      .where(sql`${t.lexwareInvoiceId} is not null`),
     index("invoice_kits_period_idx").on(t.period),
     check("invoice_kits_period_format", sql`${t.period} ~ ${sql.raw(`'${PERIOD_CHECK}'`)}`),
   ],

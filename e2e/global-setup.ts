@@ -3,12 +3,14 @@ import path from "node:path";
 import { request, type FullConfig } from "@playwright/test";
 import { e2eDatabaseUrl, loadDotEnv } from "../tests/env";
 import { resetDatabase } from "../tests/reset-database";
-import { ACCOUNT, ACCOUNT_FILE, SETUP_TOKEN, totpCode, type StoredAccount } from "./account";
+import { ACCOUNT, ACCOUNT_FILE, SESSION_FILE, SETUP_TOKEN, totpCode, type StoredAccount } from "./account";
 
 /**
  * Runs after the web server is up: resets the e2e database, then creates the
  * single account and turns on two-factor login through the same API the setup
- * pages use. The TOTP secret is stored for the tests to compute codes.
+ * pages use. The TOTP secret is stored for the tests to compute codes, and
+ * the session from the setup, which has two-factor login on, for the tests
+ * that do not log in themselves.
  */
 export default async function globalSetup(config: FullConfig): Promise<void> {
   loadDotEnv();
@@ -36,6 +38,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
     await mkdir(path.dirname(ACCOUNT_FILE), { recursive: true });
     const stored: StoredAccount = { ...ACCOUNT, totpSecret };
     await writeFile(ACCOUNT_FILE, JSON.stringify(stored, null, 2));
+    await api.storageState({ path: SESSION_FILE });
   } finally {
     await api.dispose();
   }

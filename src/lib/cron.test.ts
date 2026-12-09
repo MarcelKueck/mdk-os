@@ -28,17 +28,21 @@ describe("cron routes", () => {
     // No email from a test, whatever the local .env says.
     vi.stubEnv("SMTP_HOST", "");
     vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv("LEXWARE_API_KEY", "");
     const response = await handleCron("evening", withAuth("Bearer s3cret-value"));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       slot: "evening",
       ok: true,
-      results: [{ job: "forgotten-timer", ok: true, result: { status: "no_timer" } }],
+      results: [
+        { job: "forgotten-timer", ok: true, result: { status: "no_timer" } },
+        { job: "lexware-sync", ok: true, result: { status: "not_configured" } },
+      ],
     });
   });
 
-  it("run the month-end job in the morning and the timer check in both slots", () => {
-    expect(CRON_JOBS.morning.map((j) => j.name)).toEqual(["month-end", "forgotten-timer"]);
-    expect(CRON_JOBS.evening.map((j) => j.name)).toEqual(["forgotten-timer"]);
+  it("run the month-end job in the morning, the timer check and the Lexware sync in both slots", () => {
+    expect(CRON_JOBS.morning.map((j) => j.name)).toEqual(["month-end", "forgotten-timer", "lexware-sync"]);
+    expect(CRON_JOBS.evening.map((j) => j.name)).toEqual(["forgotten-timer", "lexware-sync"]);
   });
 });

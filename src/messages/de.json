@@ -43,7 +43,9 @@
     "AI_NOT_CONFIGURED": "Die KI ist nicht eingerichtet: Es fehlt der API-Schlüssel oder das Modell.",
     "AI_FAILED": "Die KI-Beschreibung konnte nicht erstellt werden. Bitte versuche es noch einmal.",
     "MAIL_NOT_CONFIGURED": "E-Mail ist nicht eingerichtet: Es fehlen SMTP_HOST oder RESEND_API_KEY und MAIL_FROM.",
-    "MAIL_FAILED": "Die E-Mail konnte nicht gesendet werden. Prüfe die Zugangsdaten in der Server-Umgebung."
+    "MAIL_FAILED": "Die E-Mail konnte nicht gesendet werden. Prüfe die Zugangsdaten in der Server-Umgebung.",
+    "LEXWARE_NOT_CONFIGURED": "Lexware ist nicht eingerichtet: Es fehlt LEXWARE_API_KEY.",
+    "LEXWARE_FAILED": "Lexware hat die Anfrage nicht angenommen."
   },
   "auth": {
     "brand": "Engineering OS",
@@ -267,6 +269,27 @@
       "archived": "Kunde archiviert",
       "unarchived": "Kunde wiederhergestellt",
       "deleted": "Kunde gelöscht"
+    },
+    "lexware": {
+      "button": "Aus Lexware übernehmen",
+      "title": "Aus Lexware übernehmen",
+      "description": "Name, Rechnungsadresse, USt-IdNr. und Kundennummer kommen aus dem Kontakt in Lexware Office. Der Kunde bleibt mit ihm verknüpft, das braucht der Rechnungsentwurf.",
+      "search": "Kundennummer oder Name",
+      "searchHint": "Nur Ziffern suchen nach der Kundennummer, sonst nach dem Namen (ab drei Zeichen).",
+      "searchButton": "Suchen",
+      "searching": "Sucht …",
+      "results": "Kunden in Lexware",
+      "none": "Kein passender Kunde in Lexware.",
+      "customerNumber": "Kundennr. {number}",
+      "vatId": "USt-IdNr. {vatId}",
+      "linked": "Verknüpft",
+      "take": "Übernehmen",
+      "importing": "Übernimmt …",
+      "takeHint": "Felder, die in Lexware leer sind, bleiben wie sie hier sind.",
+      "imported": "Daten von {name} aus Lexware übernommen.",
+      "queryTooShort": "Gib eine Kundennummer oder mindestens drei Buchstaben ein.",
+      "unauthorized": "Lexware hat den API-Schlüssel abgelehnt. Prüfe LEXWARE_API_KEY.",
+      "row": "Lexware"
     }
   },
   "projects": {
@@ -419,7 +442,12 @@
         "smtp": "SMTP",
         "resend": "Resend"
       },
-      "lexwareHint": "LEXWARE_API_KEY, für Rechnungsentwürfe in Lexware Office."
+      "lexwareHint": "LEXWARE_API_KEY, für Rechnungsentwürfe in Lexware Office.",
+      "check": "Prüfen",
+      "checking": "Prüft …",
+      "lexwareOk": "Lexware ist verbunden mit {company}.",
+      "lexwareOkNoName": "Lexware ist verbunden.",
+      "lexwareUnauthorized": "Lexware hat den API-Schlüssel abgelehnt. Prüfe LEXWARE_API_KEY."
     },
     "texts": {
       "title": "Rechnungstexte",
@@ -808,7 +836,51 @@
       "button": "Verwerfen",
       "title": "Rechnung verwerfen?",
       "body": "Bearbeitete Texte und KI-Beschreibungen gehen verloren. Die Einträge bleiben, wie sie sind.",
-      "confirm": "Verwerfen"
+      "confirm": "Verwerfen",
+      "lexwareNote": "Der Entwurf in Lexware bleibt bestehen, bis du ihn dort löschst."
+    },
+    "lexware": {
+      "title": "Lexware Office",
+      "create": "Entwurf in Lexware anlegen",
+      "creating": "Legt an …",
+      "createHint": "Legt die Rechnung mit allen Texten und Beträgen dieses Pakets als Entwurf an. Abschließen und versenden machst du in Lexware, danach kommt die Rechnungsnummer von selbst hierher.",
+      "created": "Entwurf in Lexware angelegt.",
+      "createdMismatch": "Entwurf angelegt, aber Lexware rechnet mit anderen Summen. Bitte vor dem Abschließen prüfen.",
+      "open": "In Lexware öffnen",
+      "refresh": "Status abrufen",
+      "refreshing": "Fragt Lexware …",
+      "unlink": "Verknüpfung lösen",
+      "unlinkTitle": "Verknüpfung zum Entwurf lösen?",
+      "unlinkBody": "Danach kannst du einen neuen Entwurf anlegen. Den alten Entwurf löschst du in Lexware selbst.",
+      "unlinkConfirm": "Lösen",
+      "unlinked": "Verknüpfung gelöst.",
+      "checkedAt": "Zuletzt abgerufen: {time}",
+      "paidOn": "Bezahlt am {date}",
+      "openAmount": "Offen: {amount}",
+      "mismatch": "Lexware rechnet mit {lexware} brutto, das Paket mit {kit}. Bitte vor dem Abschließen prüfen.",
+      "voidedNotice": "In Lexware storniert. Gib das Paket unten frei, wenn der Monat neu abgerechnet werden soll.",
+      "toClient": "Zum Kunden",
+      "unauthorized": "Lexware hat den API-Schlüssel abgelehnt. Prüfe LEXWARE_API_KEY.",
+      "status": {
+        "draft": "Entwurf",
+        "open": "Offen",
+        "paid": "Bezahlt",
+        "paidoff": "Bezahlt",
+        "voided": "Storniert"
+      },
+      "blocked": {
+        "exists": "Für dieses Paket gibt es schon einen Entwurf in Lexware.",
+        "taxCase": "Reverse Charge und Drittland bleiben vorerst bei Kopieren und Einfügen.",
+        "noContact": "Für einen Entwurf muss der Kunde mit seinem Lexware-Kontakt verknüpft sein.",
+        "notReady": "Ein Entwurf geht, sobald das Paket bereit ist: aktuell, mit Stundensätzen und Beschreibungen."
+      },
+      "sync": {
+        "invoiced": "Rechnung {number} aus Lexware übernommen.",
+        "draft": "Noch ein Entwurf in Lexware.",
+        "updated": "Status aus Lexware aktualisiert.",
+        "unchanged": "In Lexware hat sich nichts geändert.",
+        "unlinked": "Der Entwurf wurde in Lexware gelöscht. Du kannst einen neuen anlegen."
+      }
     }
   },
   "templates": {

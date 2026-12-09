@@ -1,8 +1,10 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getDb } from "@/db/client";
 import { appBaseUrl } from "@/lib/email";
+import { createLexwareClient } from "@/lib/lexware";
 import { createMailer } from "@/lib/mailer";
 import { createContext, SYSTEM_ACTORS, type ServiceContext } from "@/lib/service";
+import { syncLexwareKits } from "@/modules/month/lexware";
 import { runMonthEnd } from "@/modules/month/month-end";
 import { warnForgottenTimer } from "@/modules/time/forgotten";
 
@@ -29,6 +31,12 @@ const forgottenTimer: CronJob = {
   run: (ctx) => warnForgottenTimer(ctx, { mailer: createMailer(), baseUrl: appBaseUrl() }),
 };
 
+/** Invoice numbers and payments from Lexware. Cheap, so it runs in every slot without a time check. */
+const lexwareSync: CronJob = {
+  name: "lexware-sync",
+  run: (ctx) => syncLexwareKits(ctx, { lexware: createLexwareClient() }),
+};
+
 /**
  * Jobs per slot. The morning run is meant for 07:00 and the evening run for
  * 20:00 Europe/Berlin. Each job checks the local time and the day itself, so
@@ -36,8 +44,8 @@ const forgottenTimer: CronJob = {
  * and winter time: a second call finds nothing left to do.
  */
 export const CRON_JOBS: Record<CronSlot, CronJob[]> = {
-  morning: [monthEnd, forgottenTimer],
-  evening: [forgottenTimer],
+  morning: [monthEnd, forgottenTimer, lexwareSync],
+  evening: [forgottenTimer, lexwareSync],
 };
 
 function secretsMatch(provided: string, expected: string): boolean {

@@ -2,6 +2,7 @@
 
 import { runAction, runMutation, type ActionResult } from "@/lib/actions";
 import { LANGUAGES, type Language } from "@/lib/languages";
+import { createLexwareClient, lexwareFailure, requireLexware } from "@/lib/lexware";
 import { ServiceError } from "@/lib/service";
 import { parseSettingsForm, updateSettings, type SettingKey } from "./index";
 
@@ -15,5 +16,18 @@ export async function saveInterfaceLanguageAction(language: Language): Promise<A
   return runAction(async (ctx) => {
     if (!LANGUAGES.includes(language)) throw new ServiceError("VALIDATION");
     return updateSettings(ctx, { "language.interface": language });
+  });
+}
+
+/** Asks Lexware who the key belongs to, so the setup can be checked from the settings page. */
+export async function checkLexwareAction(): Promise<ActionResult<{ companyName: string | null }>> {
+  return runAction(async () => {
+    const lexware = requireLexware(createLexwareClient());
+    try {
+      const profile = await lexware.profile();
+      return { companyName: profile.companyName?.trim() || null };
+    } catch (error) {
+      throw lexwareFailure(error);
+    }
   });
 }

@@ -12,12 +12,15 @@ import { Link } from "@/i18n/navigation";
 import { localeFrom } from "@/i18n/locale";
 import { getSession, isFullyAuthenticated, requirePageSession } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/decimal";
+import { lexwareConfigured } from "@/lib/lexware";
 import { getSettings } from "@/lib/settings";
 import { periodOf, periodRange, today } from "@/lib/time-zone";
 import { Contacts } from "@/modules/crm/components/Contacts";
 import { ClientActions, NewProjectButton } from "@/modules/crm/components/CrmActions";
+import { LexwareImportButton } from "@/modules/crm/components/LexwareImport";
 import { effectiveColor, effectiveRate, getClient, listClients } from "@/modules/crm/service";
 import { monthLabel } from "@/modules/month/format";
+import { isLexwarePaid } from "@/modules/month/lexware-rules";
 import { listClientKits } from "@/modules/month/service";
 import { formatDuration } from "@/modules/time/duration";
 import { trackedMinutes, trackedMinutesBy } from "@/modules/time/service";
@@ -102,7 +105,16 @@ export default async function ClientPage({ params }: Props) {
         </Card>
 
         <Card>
-          <CardHeader title={t("detail.masterData")} />
+          <CardHeader
+            title={t("detail.masterData")}
+            actions={
+              lexwareConfigured() ? (
+                <LexwareImportButton
+                  client={{ id: client.id, name: client.name, customerNumber: client.customerNumber, lexwareContactId: client.lexwareContactId }}
+                />
+              ) : null
+            }
+          />
           <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 px-5 py-4 text-sm">
             <dt className="text-text-tertiary">{t("fields.legalForm")}</dt>
             <dd>{client.legalForm ?? empty}</dd>
@@ -112,6 +124,8 @@ export default async function ClientPage({ params }: Props) {
             <dd className="num">{client.vatId ?? empty}</dd>
             <dt className="text-text-tertiary">{t("fields.customerNumber")}</dt>
             <dd className="num">{client.customerNumber ?? empty}</dd>
+            <dt className="text-text-tertiary">{t("lexware.row")}</dt>
+            <dd>{client.lexwareContactId ? <TagPill tone="success">{t("lexware.linked")}</TagPill> : empty}</dd>
           </dl>
         </Card>
 
@@ -189,6 +203,13 @@ export default async function ClientPage({ params }: Props) {
                   >
                     <span className="min-w-0 flex-1 truncate font-medium">{monthLabel(kit.period, locale)}</span>
                     {kit.stale && kit.status !== "invoiced" ? <TagPill tone="warning">{tk("stale")}</TagPill> : null}
+                    {isLexwarePaid(kit.lexwareStatus) ? (
+                      <TagPill tone="success">{tk("lexware.status.paid")}</TagPill>
+                    ) : kit.lexwareStatus === "voided" ? (
+                      <TagPill tone="warning">{tk("lexware.status.voided")}</TagPill>
+                    ) : kit.lexwareStatus === "open" ? (
+                      <TagPill>{tk("lexware.status.open")}</TagPill>
+                    ) : null}
                     <TagPill tone={kit.status === "invoiced" ? "success" : kit.status === "ready" ? "info" : "default"}>
                       {kit.status === "invoiced" && kit.invoiceNumber ? kit.invoiceNumber : tk(`status.${kit.status}`)}
                     </TagPill>

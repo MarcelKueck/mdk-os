@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
 import { e2eDatabaseUrl } from "../tests/env";
-import { logIn } from "./account";
+import { openApp } from "./account";
 
 /** The month before the current one in Berlin, which is the month that gets invoiced. */
 function previousPeriod(): string {
@@ -53,7 +53,7 @@ test("month-end: hours summary, invoice kit with copy buttons, mark as invoiced"
   const period = previousPeriod();
   await seedMonth(period);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await logIn(page, `/de/monat/${period}`);
+  await openApp(page, `/de/monat/${period}`);
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText(period.slice(0, 4));
   await expect(page.getByText("21,00").first()).toBeVisible();

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ChangePasswordForm } from "@/components/settings/ChangePasswordForm";
 import { SessionList, type SessionRow } from "@/components/settings/SessionList";
+import { LexwareCheckButton } from "@/components/settings/LexwareCheckButton";
 import { SettingsForm, type SettingsField } from "@/components/settings/SettingsForm";
 import { TestEmailButton } from "@/components/settings/TestEmailButton";
 import { TwoFactorManage } from "@/components/settings/TwoFactorManage";
@@ -227,7 +228,7 @@ export default async function SettingsPage({ params }: LocaleParams) {
               <li className="flex items-start justify-between gap-3 py-2.5">
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span>{t("connections.email")}</span>
-                  <span className="break-all text-xs text-text-tertiary">
+                  <span className="text-xs text-text-tertiary [overflow-wrap:anywhere]">
                     {connections.email.transport
                       ? t("connections.emailVia", { transport: t(`connections.transport.${connections.email.transport}`), from: connections.email.from ?? "" })
                       : t("connections.emailMissing")}
@@ -240,7 +241,10 @@ export default async function SettingsPage({ params }: LocaleParams) {
                   <span>{t("connections.lexware")}</span>
                   <span className="text-xs text-text-tertiary">{t("connections.lexwareHint")}</span>
                 </span>
-                {status(connections.lexware.connected)}
+                <span className="flex shrink-0 items-center gap-1">
+                  {connections.lexware.connected ? <LexwareCheckButton /> : null}
+                  {status(connections.lexware.connected)}
+                </span>
               </li>
             </ul>
           </div>

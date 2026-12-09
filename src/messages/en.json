@@ -43,7 +43,9 @@
     "AI_NOT_CONFIGURED": "AI is not set up: the API key or the model is missing.",
     "AI_FAILED": "The AI description could not be written. Please try again.",
     "MAIL_NOT_CONFIGURED": "Email is not set up: SMTP_HOST, or RESEND_API_KEY and MAIL_FROM, are missing.",
-    "MAIL_FAILED": "The email could not be sent. Check the credentials in the server environment."
+    "MAIL_FAILED": "The email could not be sent. Check the credentials in the server environment.",
+    "LEXWARE_NOT_CONFIGURED": "Lexware is not set up: LEXWARE_API_KEY is missing.",
+    "LEXWARE_FAILED": "Lexware did not accept the request."
   },
   "auth": {
     "brand": "Engineering OS",
@@ -267,6 +269,27 @@
       "archived": "Client archived",
       "unarchived": "Client restored",
       "deleted": "Client deleted"
+    },
+    "lexware": {
+      "button": "Import from Lexware",
+      "title": "Import from Lexware",
+      "description": "Name, billing address, VAT ID and customer number come from the contact in Lexware Office. The client stays linked to it, which the invoice draft needs.",
+      "search": "Customer number or name",
+      "searchHint": "Digits only search by customer number, anything else by name (three characters or more).",
+      "searchButton": "Search",
+      "searching": "Searching …",
+      "results": "Customers in Lexware",
+      "none": "No matching customer in Lexware.",
+      "customerNumber": "Customer no. {number}",
+      "vatId": "VAT ID {vatId}",
+      "linked": "Linked",
+      "take": "Import",
+      "importing": "Importing …",
+      "takeHint": "Fields that are empty in Lexware keep their value here.",
+      "imported": "Imported {name} from Lexware.",
+      "queryTooShort": "Enter a customer number or at least three letters.",
+      "unauthorized": "Lexware refused the API key. Check LEXWARE_API_KEY.",
+      "row": "Lexware"
     }
   },
   "projects": {
@@ -419,7 +442,12 @@
         "smtp": "SMTP",
         "resend": "Resend"
       },
-      "lexwareHint": "LEXWARE_API_KEY, for invoice drafts in Lexware Office."
+      "lexwareHint": "LEXWARE_API_KEY, for invoice drafts in Lexware Office.",
+      "check": "Check",
+      "checking": "Checking …",
+      "lexwareOk": "Lexware is connected to {company}.",
+      "lexwareOkNoName": "Lexware is connected.",
+      "lexwareUnauthorized": "Lexware refused the API key. Check LEXWARE_API_KEY."
     },
     "texts": {
       "title": "Invoice texts",
@@ -808,7 +836,51 @@
       "button": "Discard",
       "title": "Discard the invoice?",
       "body": "Edited texts and AI descriptions are lost. The entries stay as they are.",
-      "confirm": "Discard"
+      "confirm": "Discard",
+      "lexwareNote": "The draft in Lexware stays until you delete it there."
+    },
+    "lexware": {
+      "title": "Lexware Office",
+      "create": "Create draft in Lexware",
+      "creating": "Creating …",
+      "createHint": "Creates the invoice as a draft with all texts and amounts of this kit. You finalise and send it in Lexware; the invoice number then comes back here on its own.",
+      "created": "Draft created in Lexware.",
+      "createdMismatch": "Draft created, but Lexware calculates different totals. Please check before finalising.",
+      "open": "Open in Lexware",
+      "refresh": "Check status",
+      "refreshing": "Asking Lexware …",
+      "unlink": "Unlink",
+      "unlinkTitle": "Unlink the draft?",
+      "unlinkBody": "You can then create a new draft. Delete the old draft in Lexware yourself.",
+      "unlinkConfirm": "Unlink",
+      "unlinked": "Draft unlinked.",
+      "checkedAt": "Last checked: {time}",
+      "paidOn": "Paid on {date}",
+      "openAmount": "Open: {amount}",
+      "mismatch": "Lexware calculates {lexware} gross, the kit {kit}. Please check before finalising.",
+      "voidedNotice": "Voided in Lexware. Release the kit below if the month is to be invoiced again.",
+      "toClient": "Go to client",
+      "unauthorized": "Lexware refused the API key. Check LEXWARE_API_KEY.",
+      "status": {
+        "draft": "Draft",
+        "open": "Open",
+        "paid": "Paid",
+        "paidoff": "Paid",
+        "voided": "Voided"
+      },
+      "blocked": {
+        "exists": "This kit already has a draft in Lexware.",
+        "taxCase": "Reverse charge and non-EU invoices stay on copy and paste for now.",
+        "noContact": "For a draft, the client must be linked to its Lexware contact.",
+        "notReady": "A draft is possible once the kit is ready: current, with rates and descriptions."
+      },
+      "sync": {
+        "invoiced": "Invoice {number} taken over from Lexware.",
+        "draft": "Still a draft in Lexware.",
+        "updated": "Status updated from Lexware.",
+        "unchanged": "Nothing changed in Lexware.",
+        "unlinked": "The draft was deleted in Lexware. You can create a new one."
+      }
     }
   },
   "templates": {

@@ -41,6 +41,8 @@ export const SERVICE_ERROR_CODES = [
   "AI_FAILED",
   "MAIL_NOT_CONFIGURED",
   "MAIL_FAILED",
+  "LEXWARE_NOT_CONFIGURED",
+  "LEXWARE_FAILED",
 ] as const;
 export type ServiceErrorCode = (typeof SERVICE_ERROR_CODES)[number];
 

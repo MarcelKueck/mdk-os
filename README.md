@@ -1,6 +1,6 @@
 # MDK OS
 
-Private operations app for the MDK freelance practice: time tracking, the monthly close and copy-ready invoice kits for Lexware Office. One Next.js application with its own Postgres database, in German and English.
+Private operations app for the MDK freelance practice: time tracking, the monthly close and invoice kits that go to Lexware Office as drafts or by copy and paste. One Next.js application with its own Postgres database, in German and English.
 
 The plan in [`docs/mdk-os-plan.md`](docs/mdk-os-plan.md) is the source of truth for what the app does and in which phase.
 
@@ -97,11 +97,13 @@ pnpm exec playwright install chromium
 | `SMTP_PASSWORD`      | for email         | For Google Workspace an app password, not the account password          |
 | `MAIL_FROM`          | no                | Sender, e.g. `MDK OS <office@example.com>`; default `SMTP_USER`         |
 | `RESEND_API_KEY`     | instead of SMTP   | Resend HTTPS API for hosts that block SMTP; needs `MAIL_FROM` on a verified domain |
+| `LEXWARE_API_KEY`    | for Lexware       | Lexware Office Public API key for invoice drafts and the client import  |
+| `LEXWARE_API_URL`, `LEXWARE_APP_URL` | no | Other API and app hosts, used by the smoke test's mock; default `https://api.lexware.io` and `https://app.lexware.de` |
 | `DATABASE_POOL_MAX`  | no                | Connections per server process, default 5                              |
 | `TEST_DATABASE_URL`  | tests             | Database for Vitest, name ends in `_test`                               |
 | `E2E_DATABASE_URL`   | tests             | Database for Playwright, name ends in `_e2e`                            |
 
-Keys stay in environment variables, never in the database. The settings page shows only whether each is set. When both `SMTP_HOST` and `RESEND_API_KEY` are set, SMTP is used. Lexware arrives with phase 4.
+Keys stay in environment variables, never in the database. The settings page shows only whether each is set. When both `SMTP_HOST` and `RESEND_API_KEY` are set, SMTP is used. Without `LEXWARE_API_KEY` the invoice kits work by copy and paste only.
 
 ## Time tracking
 
@@ -120,9 +122,19 @@ Keys stay in environment variables, never in the database. The settings page sho
 - **Invoice kit**: the bricks follow the Lexware Office invoice form. Every value has its own copy button and a check mark once copied; the progress stays on the device until reset. Numbers copy the way Lexware expects (`21`, `80,00`). The control box shows the totals Lexware must display: if they differ, something was pasted wrong. "Alles als Text kopieren" is the fallback.
 - **Editing**: every text is edited in place (Ctrl+Enter saves, Escape discards). An edited brick is locked, so "Neu erzeugen" and the AI leave it alone until the edit is taken back. The language switch per kit starts from the client's invoice language.
 - **AI descriptions**: with `ANTHROPIC_API_KEY` and a model, each position's description is written from the month's entries, weighted by time, with the project's scope note and last month's text as style reference. It never mentions hours, amounts or anything not in the entries. Without AI, or when a call fails, the description is the project's scope note and "Mit KI schreiben" tries again. Requests opt into the API's server-side fallback: a request the model declines on policy grounds is retried on a fallback model in the same call.
-- **Invoiced**: create the invoice in Lexware, enter its number (for example `RE0006`) and mark the kit as invoiced. The client's entries of that month become billed and locked, the kit is frozen, and new or moved entries in that client-month are refused. "Abrechnung aufheben" undoes it, for a cancelled invoice, and is logged.
+- **Invoiced**: create the invoice in Lexware, enter its number (for example `RE0006`) and mark the kit as invoiced, or let the Lexware connection below take the number over. The client's entries of that month become billed and locked, the kit is frozen, and new or moved entries in that client-month are refused. "Abrechnung aufheben" undoes it, for a cancelled invoice, and is logged.
 - **Stale**: entries changed after the kit was created mark it as stale. Hours and amounts follow the entries on their own; "Neu erzeugen" rewrites the AI descriptions.
 - **Texts**: Einstellungen → Rechnungstexte edits the fixed texts per language, with overrides per client or project. Placeholders: `{monat}`, `{jahr}`, `{zeitraum_von}`, `{zeitraum_bis}`, `{faellig_am}`, `{zahlungsziel}`, `{anrede}`, `{rechnungsnummer}`, `{projekt}` and, in the position description, `{schwerpunkte}` for the AI text. The editor shows which placeholders each text takes.
+
+## Lexware Office
+
+With `LEXWARE_API_KEY` set, kits go to Lexware Office as invoice drafts and the invoice number and payment come back on their own. The app only ever creates drafts: finalising and sending stays in Lexware.
+
+- **Connecting**: create a Public API key in Lexware Office (Erweiterungen → Public API) and set it as `LEXWARE_API_KEY`. Einstellungen → Verbindungen → "Prüfen" asks Lexware for the company name and shows whether the key works. Requests keep to Lexware's limit of two per second and wait and retry when Lexware asks for a pause.
+- **Linking clients**: a draft needs the client's Lexware contact. On the client page, "Aus Lexware übernehmen" searches Lexware by customer number (digits only) or by name (three letters or more) and takes over name, billing address, VAT ID and customer number. Fields that are empty in Lexware keep their value here. The client stays linked to the contact, and the change is logged.
+- **Draft**: on a ready kit, "Entwurf in Lexware anlegen" creates the invoice with the kit's texts and values, the same ones the copy buttons give: one line per project with title, description, hours, unit and rate, the service period, payment terms, introduction, and the closing text with the project and tax notes. The kit then links to the draft. If Lexware's totals differ from the control box, the kit says so before you finalise. Reverse charge and third-country clients stay with copy and paste for now.
+- **Number and payment**: finalise and send the invoice in Lexware. The next status check ("Status abrufen" on the kit, or the morning and evening cron runs) takes over the invoice number and marks the kit as invoiced, exactly like entering the number by hand. Payments come back the same way and show as "Bezahlt" on the kit and in the client's invoice list. A voided invoice shows a warning; "Abrechnung aufheben" releases the kit if the month needs a new invoice.
+- **Deleted drafts**: a draft deleted in Lexware is unlinked at the next check, and a new one can be created. "Verknüpfung lösen" does the same by hand while the invoice is still a draft.
 
 ## Automation
 
@@ -175,7 +187,7 @@ curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://app.marcelkuec
 - Database: Neon from the project's Storage tab, region Frankfurt, connected to Production. The integration adds `DATABASE_URL`; when it also adds `DATABASE_URL_UNPOOLED`, migrations use that direct connection.
 - Set `AUTH_IP_HEADER=x-real-ip` with the other variables. A changed variable takes effect with the next deployment.
 - Open the app on its own domain: login works only on the address in `BETTER_AUTH_URL`, not on the `.vercel.app` one.
-- Cron Jobs send the header automatically when the variable is named `CRON_SECRET`. `vercel.json` schedules `/api/cron/morning` at 05:00 and 06:00 UTC and `/api/cron/evening` at 18:00 and 19:00 UTC: one call of each pair is 07:00 or 20:00 in Berlin, in summer and in winter. Every plan allows these four daily jobs; on Hobby a job may start up to an hour late. The morning route may run five minutes, for the AI descriptions.
+- Cron Jobs send the header automatically when the variable is named `CRON_SECRET`. `vercel.json` schedules `/api/cron/morning` at 05:00 and 06:00 UTC and `/api/cron/evening` at 18:00 and 19:00 UTC: one call of each pair is 07:00 or 20:00 in Berlin, in summer and in winter. Every plan allows these four daily jobs; on Hobby a job may start up to an hour late. Both routes may run five minutes, for the AI descriptions and the Lexware status checks.
 
 ## Project structure
 
@@ -185,12 +197,12 @@ src/
   app/[locale]/(app)/    the logged-in app: one folder per module
   app/api/               Better Auth, cron routes, health check
   modules/<module>/      schema.ts, service.ts, actions.ts, components/, tests
-  lib/                   shared pieces: auth, audit log, settings, text templates, mailer, AI client, cron jobs, module registry
+  lib/                   shared pieces: auth, audit log, settings, text templates, mailer, AI and Lexware clients, cron jobs, module registry
   i18n/, messages/       routing and translations
   components/            UI kit (ui/) and the app shell (shell/)
 drizzle/                 SQL migrations
 tests/                   Vitest setup and helpers
-e2e/                     Playwright smoke test
+e2e/                     Playwright smoke test, with a mock Lexware API
 ```
 
 Business rules live in each module's `service.ts` as plain functions that take a context (database, actor, clock) and typed input. Pages and server actions only call them. Every change writes an `audit_log` row in the same transaction.

@@ -1,6 +1,8 @@
 "use server";
 
-import { runMutation } from "@/lib/actions";
+import { runAction, runMutation } from "@/lib/actions";
+import { createLexwareClient } from "@/lib/lexware";
+import { importLexwareContact, searchLexwareContacts } from "./lexware";
 import {
   createClient,
   createContact,
@@ -73,4 +75,16 @@ export async function setProjectArchivedAction(id: string, archived: boolean) {
 
 export async function deleteProjectAction(id: string) {
   return runMutation((ctx) => deleteProject(ctx, id));
+}
+
+/** Customers in Lexware Office for the import dialog. Reads only. */
+export async function searchLexwareContactsAction(query: string) {
+  return runAction(() => searchLexwareContacts(query, { lexware: createLexwareClient() }));
+}
+
+/** Takes name, address, VAT ID and customer number from the Lexware contact and links the client to it. */
+export async function importLexwareContactAction(clientId: string, contactId: string) {
+  return runMutation(async (ctx) => {
+    await importLexwareContact(ctx, clientId, contactId, { lexware: createLexwareClient() });
+  });
 }

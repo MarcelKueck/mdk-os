@@ -408,6 +408,12 @@ export type KitView = {
   stale: boolean;
   invoiceNumber: string | null;
   lexwareInvoiceId: string | null;
+  /** Only domestic clients get a Lexware draft for now. */
+  taxCase: TaxCase;
+  /** The client is linked to its Lexware contact. */
+  lexwareContact: boolean;
+  /** The Lexware invoice as last seen, once a draft exists. */
+  lexware: LexwareState | null;
   generatedAt: Date | null;
   invoicedAt: Date | null;
   /** Both languages, in form order. */
@@ -417,6 +423,40 @@ export type KitView = {
   totals: { net: Decimal; vat: Decimal; gross: Decimal } | null;
   missingRate: boolean;
 };
+
+export type LexwareState = {
+  invoiceId: string;
+  status: string | null;
+  net: Decimal | null;
+  gross: Decimal | null;
+  openAmount: Decimal | null;
+  paidAt: Date | null;
+  checkedAt: Date | null;
+};
+
+function lexwareState(kit: InvoiceKit): LexwareState | null {
+  if (!kit.lexwareInvoiceId) return null;
+  return {
+    invoiceId: kit.lexwareInvoiceId,
+    status: kit.lexwareStatus,
+    net: kit.lexwareNet,
+    gross: kit.lexwareGross,
+    openAmount: kit.lexwareOpenAmount,
+    paidAt: kit.lexwarePaidAt,
+    checkedAt: kit.lexwareCheckedAt,
+  };
+}
+
+/** The Lexware columns of a kit without an invoice there. */
+export const NO_LEXWARE_INVOICE = {
+  lexwareInvoiceId: null,
+  lexwareStatus: null,
+  lexwareNet: null,
+  lexwareGross: null,
+  lexwareOpenAmount: null,
+  lexwarePaidAt: null,
+  lexwareCheckedAt: null,
+} as const;
 
 type KitData = {
   client: Client;
@@ -489,6 +529,9 @@ async function deriveKit(db: DbOrTx, kit: InvoiceKit, data: KitData): Promise<Ki
     stale: kit.stale,
     invoiceNumber: kit.invoiceNumber,
     lexwareInvoiceId: kit.lexwareInvoiceId,
+    taxCase: data.client.taxCase,
+    lexwareContact: Boolean(data.client.lexwareContactId),
+    lexware: lexwareState(kit),
     generatedAt: kit.generatedAt,
     invoicedAt: kit.invoicedAt,
     positions: data.billing.positions,
@@ -1033,7 +1076,12 @@ export const invoiceNumberInput = z.string().trim().min(1).max(40);
  * client's non-billable entries of the month are locked too, so the month
  * cannot change underneath the invoice.
  */
-export async function markKitInvoiced(ctx: ServiceContext, kitId: string, numberInput: string): Promise<void> {
+export async function markKitInvoiced(
+  ctx: ServiceContext,
+  kitId: string,
+  numberInput: string,
+  { source = "manual" }: { source?: "manual" | "lexware" } = {},
+): Promise<void> {
   const parsed = invoiceNumberInput.safeParse(numberInput);
   if (!parsed.success)
     throw new ServiceError("VALIDATION", "Invoice number required", {
@@ -1092,6 +1140,7 @@ export async function markKitInvoiced(ctx: ServiceContext, kitId: string, number
         entityId: kitId,
         payload: {
           invoiceNumber,
+          source,
           totals: data.billing.totals && {
             net: data.billing.totals.net,
             vat: data.billing.totals.vat,
@@ -1138,7 +1187,7 @@ export async function unlockKit(ctx: ServiceContext, kitId: string): Promise<voi
         stale: false,
         invoiceNumber: null,
         invoicedAt: null,
-        lexwareInvoiceId: null,
+        ...NO_LEXWARE_INVOICE,
         updatedAt: now,
       })
       .where(eq(invoiceKits.id, kitId));
@@ -1329,7 +1378,17 @@ export async function listMonths(db: Db, currentPeriod: Period, limit = 18): Pro
 
 export type ClientKitItem = Pick<
   InvoiceKit,
-  "id" | "period" | "status" | "stale" | "invoiceNumber" | "totalNet" | "totalGross" | "invoicedAt" | "lexwareInvoiceId"
+  | "id"
+  | "period"
+  | "status"
+  | "stale"
+  | "invoiceNumber"
+  | "totalNet"
+  | "totalGross"
+  | "invoicedAt"
+  | "lexwareInvoiceId"
+  | "lexwareStatus"
+  | "lexwarePaidAt"
 >;
 
 /** A client's kits, newest month first, for the client page. */
@@ -1346,6 +1405,8 @@ export async function listClientKits(db: Db, clientId: string): Promise<ClientKi
       totalGross: invoiceKits.totalGross,
       invoicedAt: invoiceKits.invoicedAt,
       lexwareInvoiceId: invoiceKits.lexwareInvoiceId,
+      lexwareStatus: invoiceKits.lexwareStatus,
+      lexwarePaidAt: invoiceKits.lexwarePaidAt,
     })
     .from(invoiceKits)
     .where(eq(invoiceKits.clientId, clientId))

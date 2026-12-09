@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { logIn } from "./account";
+import { openApp } from "./account";
 
 // An American browser, whose own date picker starts the week on Sunday.
 test.use({ locale: "en-US" });
 
 test("type a date or pick it from a calendar that starts on Monday", async ({ page }) => {
-  await logIn(page);
+  await openApp(page);
 
   // Manual entry: typed dates are read when the field is left.
   await page.getByRole("button", { name: "Zeit nachtragen" }).first().click();

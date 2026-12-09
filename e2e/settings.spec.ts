@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
 import { e2eDatabaseUrl } from "../tests/env";
-import { logIn } from "./account";
+import { openApp } from "./account";
 
 const KEYS = ["invoicing.paymentTermDays", "invoicing.vatRatePercent"];
 
@@ -16,7 +16,7 @@ test.afterEach(async () => {
 });
 
 test("settings: a wrong value is refused, a right one is saved, logged and kept after a reload", async ({ page }) => {
-  await logIn(page, "/de/einstellungen");
+  await openApp(page, "/de/einstellungen");
 
   const terms = page.getByLabel("Zahlungsziel in Tagen");
   const vat = page.getByLabel("USt-Satz im Inland (%)");

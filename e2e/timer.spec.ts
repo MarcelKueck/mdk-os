@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { logIn } from "./account";
+import { openApp } from "./account";
 
 /** Saving shows the new value at once; the field or bar is busy until the server confirms it. */
 async function saved(locator: Locator): Promise<void> {
@@ -7,7 +7,7 @@ async function saved(locator: Locator): Promise<void> {
 }
 
 test("start the timer, stop it and edit the entry", async ({ page }) => {
-  await logIn(page);
+  await openApp(page);
 
   const bar = page.getByRole("region", { name: "Timer" });
   await bar.getByRole("textbox", { name: "Beschreibung" }).fill("Smoke-Test: Timer");

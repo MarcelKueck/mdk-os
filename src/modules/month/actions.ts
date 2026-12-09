@@ -2,7 +2,9 @@
 
 import { runAction, runMutation } from "@/lib/actions";
 import { appBaseUrl } from "@/lib/email";
+import { createLexwareClient } from "@/lib/lexware";
 import { createMailer } from "@/lib/mailer";
+import { createLexwareDraft, syncLexwareInvoice, unlinkLexwareDraft } from "./lexware";
 import { sendTestSummary } from "./month-end";
 import {
   deleteKit,
@@ -64,6 +66,20 @@ export async function unlockKitAction(kitId: string) {
 
 export async function deleteKitAction(kitId: string) {
   return runMutation((ctx) => deleteKit(ctx, kitId));
+}
+
+/** Sends the kit to Lexware Office as a draft invoice. */
+export async function createLexwareDraftAction(kitId: string) {
+  return runMutation((ctx) => createLexwareDraft(ctx, kitId, { lexware: createLexwareClient() }));
+}
+
+/** Fetches the status of the kit's Lexware invoice now instead of at the next cron run. */
+export async function syncLexwareInvoiceAction(kitId: string) {
+  return runMutation((ctx) => syncLexwareInvoice(ctx, kitId, { lexware: createLexwareClient() }));
+}
+
+export async function unlinkLexwareDraftAction(kitId: string) {
+  return runMutation((ctx) => unlinkLexwareDraft(ctx, kitId));
 }
 
 /** From the settings: sends last month's summary to the recipient, marked as a test. */

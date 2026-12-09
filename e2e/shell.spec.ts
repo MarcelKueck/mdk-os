@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { logIn } from "./account";
 
+// This test is about logging in and out, so it starts without the stored session.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test("log in with password and TOTP, see the shell in German and English, log out", async ({ page }) => {
   await logIn(page);
 

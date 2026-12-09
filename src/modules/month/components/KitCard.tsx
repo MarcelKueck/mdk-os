@@ -27,6 +27,7 @@ import {
 import { brickId, isEditableBrick, type BrickKey, type InvoiceBrick } from "../constants";
 import type { KitView, Position } from "../service";
 import { kitAsText } from "../text";
+import { LexwarePanel, type LexwareLink } from "./LexwarePanel";
 import { copyText, useCopyProgress } from "./use-copy-progress";
 import { useAiOutcomeMessage } from "./use-ai-outcome";
 
@@ -45,7 +46,7 @@ function targetsOf(brick: InvoiceBrick): Target[] {
   return brick.text.trim() ? [{ id: brickId(brick), value: brick.text }] : [];
 }
 
-export function KitCard({ kit, aiReady }: { kit: KitView; aiReady: boolean }) {
+export function KitCard({ kit, aiReady, lexware }: { kit: KitView; aiReady: boolean; lexware: LexwareLink }) {
   const t = useTranslations("kit");
   const format = useFormatter();
   const toast = useToast();
@@ -163,6 +164,7 @@ export function KitCard({ kit, aiReady }: { kit: KitView; aiReady: boolean }) {
       </ol>
 
       {control ? <ControlBox brick={control} /> : null}
+      <LexwarePanel kit={kit} lexware={lexware} />
 
       <footer className="flex flex-col gap-4 border-t border-border px-5 py-4">
         {invoiced ? (
@@ -218,6 +220,7 @@ export function KitCard({ kit, aiReady }: { kit: KitView; aiReady: boolean }) {
         onConfirm={() => act(() => deleteKitAction(kit.id), () => setConfirm(null))}
       >
         {t("delete.body")}
+        {kit.lexware ? ` ${t("delete.lexwareNote")}` : null}
       </ConfirmDialog>
       <ConfirmDialog
         open={confirm === "unlock"}
