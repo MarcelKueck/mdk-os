@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
+import { DateField } from "@/components/ui/DatePicker";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { ProjectOptionGroup } from "@/modules/crm/service";
 
@@ -108,11 +109,11 @@ export function EntryFilters({
       </select>
       <label className="flex items-center gap-2 text-[0.8125rem] text-text-tertiary">
         <span className="shrink-0">{t("from")}</span>
-        <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className={`${select} num`} />
+        <DateField aria-label={t("from")} value={from} onChange={setFrom} size="sm" className="min-w-0 flex-1 lg:w-[8.75rem] lg:flex-none" />
       </label>
       <label className="flex items-center gap-2 text-[0.8125rem] text-text-tertiary">
         <span className="shrink-0">{t("to")}</span>
-        <input type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} className={`${select} num`} />
+        <DateField aria-label={t("to")} value={to} onChange={setTo} min={from || undefined} size="sm" className="min-w-0 flex-1 lg:w-[8.75rem] lg:flex-none" />
       </label>
       <select
         aria-label={t("billable")}

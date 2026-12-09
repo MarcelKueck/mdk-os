@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarDays, Copy, Lock, Play, Trash2, TriangleAlert } from "lucide-react";
+import { Copy, Lock, Play, Trash2, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { IconButton } from "@/components/ui/Button";
+import { DateButton } from "@/components/ui/DatePicker";
 import { InlineInput } from "@/components/ui/InlineInput";
 import { TagPill } from "@/components/ui/TagPill";
 import { useToast } from "@/components/ui/Toast";
@@ -92,7 +93,6 @@ function EntryItem({ entry, options, overlaps }: { entry: EntryRow; options: Pro
   const [, startTransition] = useTransition();
   const [projectId, setOptimisticProject] = useOptimistic(entry.projectId);
   const [billable, setOptimisticBillable] = useOptimistic(entry.billable);
-  const dateRef = useRef<HTMLInputElement>(null);
   const locked = entry.locked;
   const label = entry.description || t("noDescription");
 
@@ -185,22 +185,7 @@ function EntryItem({ entry, options, overlaps }: { entry: EntryRow; options: Pro
           className="num h-8 w-[3.75rem] text-center text-[0.8125rem] text-text-secondary"
         />
       </div>
-      <span className="relative order-6 inline-flex md:order-none">
-        <IconButton aria-label={t("changeDate")} title={t("changeDate")} disabled={locked} onClick={() => openPicker(dateRef.current)}>
-          <CalendarDays size={15} aria-hidden="true" />
-        </IconButton>
-        <input
-          ref={dateRef}
-          type="date"
-          tabIndex={-1}
-          aria-hidden="true"
-          value={entry.localDate}
-          onChange={(event) => {
-            if (event.target.value && event.target.value !== entry.localDate) void patch({ date: event.target.value });
-          }}
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
-        />
-      </span>
+      <DateButton value={entry.localDate} label={t("changeDate")} disabled={locked} onChange={(date) => void patch({ date })} className="order-6 md:order-none" />
       <InlineInput
         value={formatDuration(entry.durationMinutes ?? 0)}
         normalize={(v) => {
@@ -237,14 +222,4 @@ function EntryItem({ entry, options, overlaps }: { entry: EntryRow; options: Pro
       </div>
     </li>
   );
-}
-
-/** Opens the browser's date picker; older browsers just focus the field. */
-function openPicker(input: HTMLInputElement | null) {
-  if (!input) return;
-  try {
-    input.showPicker();
-  } catch {
-    input.focus();
-  }
 }

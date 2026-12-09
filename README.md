@@ -100,6 +100,7 @@ API keys for Lexware, Claude and email arrive with later phases and stay in envi
 - **Timer**: the bar at the top of every page. Enter starts it, the description, project and billable flag can change while it runs. On a phone, the round button in the bottom navigation starts and stops it.
 - **Keyboard**: `S` starts or stops the timer, `N` opens "Zeit nachtragen", `/` jumps to the description. They do nothing while you type in a field or a dialog is open.
 - **Editing**: every value in the list is edited in place and saved on Enter or when the field loses focus; Escape discards. Times take `9:30`, `930` or `21:15`, durations `1:30`, `1,5` or `90m`.
+- **Dates**: type `9.12.`, `9.12.26` or `0912`, or pick from the calendar. Its weeks start on Monday (setting `timer.weekStartsOn`), whatever language the browser has. In the calendar, arrow keys move by a day or a week, Page Up and Page Down by a month; in the field, arrow up and down step a day and Alt+arrow down opens the calendar.
 - **CSV export**: "CSV-Export" on the Zeiten page downloads the entries of the current filter. German exports use `;` and decimal commas for Excel, English ones `,` and decimal points; both are UTF-8 with a byte order mark.
 - **Moving from Clockify**: in Clockify, open Reports → Detailed, choose the whole period and export as CSV. Then use "Clockify-Import" on the Zeiten page: it matches clients and projects by name, offers to create the missing ones, and skips entries that already exist, so importing the same file twice is safe.
 

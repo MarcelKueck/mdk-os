@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { FormError } from "@/components/auth/FormError";
 import { Button } from "@/components/ui/Button";
+import { DateField } from "@/components/ui/DatePicker";
 import { Dialog, DialogActions } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { useActionForm } from "@/components/ui/form";
@@ -99,7 +100,7 @@ export function ManualEntryDialog({
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
         <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
           <Field label={t("date")} htmlFor="manual-date" error={fieldError("date")}>
-            <input id="manual-date" name="date" type="date" required defaultValue={today()} aria-invalid={invalid("date")} className="field num" />
+            <DateField id="manual-date" name="date" defaultValue={today()} required invalid={invalid("date")} />
           </Field>
           <Field label={tt("project")} htmlFor="manual-project" error={fieldError("projectId")}>
             <ProjectPicker id="manual-project" groups={options} value={projectId} onChange={setProjectId} label={tt("project")} />

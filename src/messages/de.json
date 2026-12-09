@@ -424,6 +424,13 @@
     "empty": "Kein Projekt gefunden.",
     "archived": "archiviert"
   },
+  "calendar": {
+    "label": "Datum wählen",
+    "open": "Kalender öffnen",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "today": "Heute"
+  },
   "colors": {
     "label": "Farbe",
     "inherit": "Wie der Kunde",

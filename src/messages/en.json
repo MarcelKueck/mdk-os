@@ -424,6 +424,13 @@
     "empty": "No project found.",
     "archived": "archived"
   },
+  "calendar": {
+    "label": "Choose a date",
+    "open": "Open calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today"
+  },
   "colors": {
     "label": "Colour",
     "inherit": "Same as client",
