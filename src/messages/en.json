@@ -1,0 +1,188 @@
+{
+  "meta": {
+    "description": "Time tracking, clients and month-end for MDK Engineering."
+  },
+  "nav": {
+    "primary": "Main navigation",
+    "home": "MDK OS, go to time",
+    "time": "Time",
+    "month": "Month",
+    "clients": "Clients",
+    "projects": "Projects",
+    "settings": "Settings",
+    "skipToContent": "Skip to content",
+    "language": "Language",
+    "signOut": "Log out"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "copy": "Copy",
+    "copied": "Copied",
+    "loading": "Loading …",
+    "saved": "Saved",
+    "back": "Back",
+    "continue": "Continue",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "optional"
+  },
+  "errors": {
+    "UNAUTHORIZED": "Your session has expired. Please log in again.",
+    "UNKNOWN": "That didn't work. Please try again.",
+    "NOT_FOUND": "Not found. It may have just been deleted.",
+    "VALIDATION": "Please check your input.",
+    "CONFLICT": "That already exists.",
+    "LOCKED": "Locked because the month has already been invoiced.",
+    "IN_USE": "Still in use and can't be deleted.",
+    "TIMER_RUNNING": "A timer is already running.",
+    "NO_TIMER_RUNNING": "No timer is running."
+  },
+  "auth": {
+    "brand": "Engineering OS",
+    "email": "Email",
+    "password": "Password",
+    "login": {
+      "metaTitle": "Log in",
+      "title": "Log in",
+      "intro": "With email, password and the code from your authenticator app.",
+      "codeTitle": "Verification code",
+      "codeIntro": "Six-digit code from your authenticator app.",
+      "backupIntro": "Each backup code works only once.",
+      "code": "Code",
+      "backupCode": "Backup code",
+      "trustDevice": "Trust this device for 30 days",
+      "submit": "Log in",
+      "useBackupCode": "Use a backup code",
+      "useAuthenticator": "Use the app code"
+    },
+    "setup": {
+      "metaTitle": "Set up",
+      "title": "Set up MDK OS",
+      "intro": "Create the one account. Sign-up closes afterwards.",
+      "name": "Name",
+      "passwordHint": "At least 12 characters.",
+      "passwordRepeat": "Repeat password",
+      "token": "Setup token",
+      "tokenHint": "The value of SETUP_TOKEN from the server environment.",
+      "submit": "Create account"
+    },
+    "twoFactor": {
+      "metaTitle": "Two-factor login",
+      "title": "Set up two-factor login",
+      "intro": "From now on every login also needs a code from an authenticator app, for example 1Password, Aegis or Google Authenticator.",
+      "stepPassword": "Confirm your password",
+      "stepScan": "Scan the QR code",
+      "manualKey": "Or enter this key by hand:",
+      "stepBackup": "Save the backup codes",
+      "backupHint": "If your phone is not at hand, each code works exactly once. Keep them in your password manager.",
+      "copyCodes": "Copy codes",
+      "stepVerify": "Enter a code from the app",
+      "verify": "Activate",
+      "signOut": "Log out"
+    },
+    "errors": {
+      "INVALID_EMAIL_OR_PASSWORD": "Email or password is wrong.",
+      "INVALID_PASSWORD": "The password is wrong.",
+      "PASSWORD_TOO_SHORT": "The password needs at least 12 characters.",
+      "PASSWORDS_DIFFER": "The passwords don't match.",
+      "INVALID_CODE": "The code is invalid or has expired.",
+      "INVALID_BACKUP_CODE": "This backup code is invalid or has been used.",
+      "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Login is locked for 15 minutes.",
+      "TOO_MANY_REQUESTS": "Too many attempts. Please wait a minute.",
+      "SIGN_UP_CLOSED": "An account already exists. Please log in.",
+      "SETUP_TOKEN_INVALID": "The setup token is wrong.",
+      "SETUP_TOKEN_NOT_CONFIGURED": "SETUP_TOKEN is not set on the server.",
+      "generic": "That didn't work. Please try again."
+    }
+  },
+  "timer": {
+    "label": "Timer",
+    "descriptionPlaceholder": "What are you working on?",
+    "project": "Project",
+    "noProject": "No project",
+    "start": "Start",
+    "stop": "Stop",
+    "comingSoon": "The timer arrives with phase 1."
+  },
+  "time": {
+    "metaTitle": "Time",
+    "label": "Time tracking",
+    "title": "Time",
+    "emptyTitle": "No entries yet",
+    "emptyBody": "Timer, manual entries and the Clockify import arrive with phase 1."
+  },
+  "clients": {
+    "metaTitle": "Clients",
+    "label": "CRM",
+    "title": "Clients",
+    "emptyTitle": "No clients yet",
+    "emptyBody": "Clients with contacts and invoicing details arrive with phase 1."
+  },
+  "projects": {
+    "metaTitle": "Projects",
+    "label": "CRM",
+    "title": "Projects",
+    "emptyTitle": "No projects yet",
+    "emptyBody": "Projects with rate, budget and invoice texts arrive with phase 1."
+  },
+  "settings": {
+    "metaTitle": "Settings",
+    "label": "System",
+    "title": "Settings",
+    "later": "Month-end, invoicing, text templates and AI follow with the next phases.",
+    "account": {
+      "title": "Account",
+      "name": "Name",
+      "email": "Email"
+    },
+    "language": {
+      "title": "Language",
+      "interface": "Interface"
+    },
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "repeat": "Repeat new password",
+      "submit": "Change password",
+      "done": "Password changed. All other devices are logged out."
+    },
+    "twoFactor": {
+      "title": "Two-factor login",
+      "active": "Active",
+      "description": "Every login needs a code from the authenticator app.",
+      "password": "Password to confirm",
+      "regenerate": "New backup codes",
+      "regenerateHint": "Creates ten new codes. The previous ones stop working.",
+      "newCodes": "New backup codes. Save them now, they are shown only once.",
+      "reset": "Switch authenticator",
+      "resetHint": "Turns two-factor login off. You then set it up again right away with the new device."
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "current": "This device",
+      "lastActive": "Logged in {created}, active until {expires}",
+      "revoke": "Log out",
+      "revokeOthers": "Log out all others",
+      "unknownDevice": "Unknown device"
+    },
+    "connections": {
+      "title": "Connections",
+      "intro": "Credentials live only in the server environment. This shows whether they are set.",
+      "lexware": "Lexware Office",
+      "claude": "Claude API",
+      "email": "Email (SMTP)",
+      "connected": "Connected",
+      "notConnected": "Not connected"
+    }
+  },
+  "notFound": {
+    "title": "Page not found.",
+    "body": "This address doesn't exist in MDK OS.",
+    "cta": "Go to time"
+  }
+}

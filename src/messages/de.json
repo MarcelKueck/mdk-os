@@ -1,0 +1,188 @@
+{
+  "meta": {
+    "description": "Zeiterfassung, Kunden und Monatsabschluss für MDK Engineering."
+  },
+  "nav": {
+    "primary": "Hauptnavigation",
+    "home": "MDK OS, zu den Zeiten",
+    "time": "Zeiten",
+    "month": "Monat",
+    "clients": "Kunden",
+    "projects": "Projekte",
+    "settings": "Einstellungen",
+    "skipToContent": "Zum Inhalt springen",
+    "language": "Sprache",
+    "signOut": "Abmelden"
+  },
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "loading": "Lädt …",
+    "saved": "Gespeichert",
+    "back": "Zurück",
+    "continue": "Weiter",
+    "yes": "Ja",
+    "no": "Nein",
+    "optional": "optional"
+  },
+  "errors": {
+    "UNAUTHORIZED": "Die Sitzung ist abgelaufen. Bitte melde dich neu an.",
+    "UNKNOWN": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "NOT_FOUND": "Nicht gefunden. Vielleicht wurde es gerade gelöscht.",
+    "VALIDATION": "Bitte prüfe die Eingabe.",
+    "CONFLICT": "Das gibt es schon.",
+    "LOCKED": "Gesperrt, weil der Monat bereits abgerechnet ist.",
+    "IN_USE": "Wird noch verwendet und kann nicht gelöscht werden.",
+    "TIMER_RUNNING": "Es läuft bereits ein Timer.",
+    "NO_TIMER_RUNNING": "Es läuft kein Timer."
+  },
+  "auth": {
+    "brand": "Engineering OS",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "login": {
+      "metaTitle": "Anmelden",
+      "title": "Anmelden",
+      "intro": "Mit E-Mail, Passwort und dem Code aus der Authenticator-App.",
+      "codeTitle": "Bestätigungscode",
+      "codeIntro": "Sechsstelliger Code aus der Authenticator-App.",
+      "backupIntro": "Jeder Backup-Code funktioniert nur einmal.",
+      "code": "Code",
+      "backupCode": "Backup-Code",
+      "trustDevice": "Diesem Gerät 30 Tage vertrauen",
+      "submit": "Anmelden",
+      "useBackupCode": "Backup-Code verwenden",
+      "useAuthenticator": "Code aus der App verwenden"
+    },
+    "setup": {
+      "metaTitle": "Einrichten",
+      "title": "MDK OS einrichten",
+      "intro": "Lege das einzige Konto an. Danach ist die Registrierung geschlossen.",
+      "name": "Name",
+      "passwordHint": "Mindestens 12 Zeichen.",
+      "passwordRepeat": "Passwort wiederholen",
+      "token": "Einrichtungscode",
+      "tokenHint": "Der Wert von SETUP_TOKEN aus der Server-Umgebung.",
+      "submit": "Konto anlegen"
+    },
+    "twoFactor": {
+      "metaTitle": "Zwei-Faktor-Anmeldung",
+      "title": "Zwei-Faktor-Anmeldung einrichten",
+      "intro": "Ab jetzt braucht jede Anmeldung zusätzlich einen Code aus einer Authenticator-App, zum Beispiel 1Password, Aegis oder Google Authenticator.",
+      "stepPassword": "Passwort bestätigen",
+      "stepScan": "QR-Code scannen",
+      "manualKey": "Oder diesen Schlüssel von Hand eingeben:",
+      "stepBackup": "Backup-Codes sichern",
+      "backupHint": "Falls das Telefon fehlt, funktioniert jeder Code genau einmal. Bewahre sie im Passwortmanager auf.",
+      "copyCodes": "Codes kopieren",
+      "stepVerify": "Code aus der App eingeben",
+      "verify": "Aktivieren",
+      "signOut": "Abmelden"
+    },
+    "errors": {
+      "INVALID_EMAIL_OR_PASSWORD": "E-Mail oder Passwort ist falsch.",
+      "INVALID_PASSWORD": "Das Passwort ist falsch.",
+      "PASSWORD_TOO_SHORT": "Das Passwort muss mindestens 12 Zeichen haben.",
+      "PASSWORDS_DIFFER": "Die Passwörter stimmen nicht überein.",
+      "INVALID_CODE": "Der Code ist ungültig oder abgelaufen.",
+      "INVALID_BACKUP_CODE": "Dieser Backup-Code ist ungültig oder wurde schon verwendet.",
+      "ACCOUNT_TEMPORARILY_LOCKED": "Zu viele falsche Codes. Die Anmeldung ist für 15 Minuten gesperrt.",
+      "TOO_MANY_REQUESTS": "Zu viele Versuche. Bitte warte eine Minute.",
+      "SIGN_UP_CLOSED": "Es gibt bereits ein Konto. Bitte melde dich an.",
+      "SETUP_TOKEN_INVALID": "Der Einrichtungscode stimmt nicht.",
+      "SETUP_TOKEN_NOT_CONFIGURED": "SETUP_TOKEN ist auf dem Server nicht gesetzt.",
+      "generic": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+    }
+  },
+  "timer": {
+    "label": "Timer",
+    "descriptionPlaceholder": "Woran arbeitest du?",
+    "project": "Projekt",
+    "noProject": "Ohne Projekt",
+    "start": "Start",
+    "stop": "Stopp",
+    "comingSoon": "Der Timer kommt mit Phase 1."
+  },
+  "time": {
+    "metaTitle": "Zeiten",
+    "label": "Zeiterfassung",
+    "title": "Zeiten",
+    "emptyTitle": "Noch keine Einträge",
+    "emptyBody": "Timer, manuelle Einträge und der Clockify-Import kommen mit Phase 1."
+  },
+  "clients": {
+    "metaTitle": "Kunden",
+    "label": "CRM",
+    "title": "Kunden",
+    "emptyTitle": "Noch keine Kunden",
+    "emptyBody": "Kunden mit Kontakten und Rechnungsdaten kommen mit Phase 1."
+  },
+  "projects": {
+    "metaTitle": "Projekte",
+    "label": "CRM",
+    "title": "Projekte",
+    "emptyTitle": "Noch keine Projekte",
+    "emptyBody": "Projekte mit Stundensatz, Budget und Rechnungstexten kommen mit Phase 1."
+  },
+  "settings": {
+    "metaTitle": "Einstellungen",
+    "label": "System",
+    "title": "Einstellungen",
+    "later": "Monatsabschluss, Rechnungen, Textvorlagen und KI folgen mit den nächsten Phasen.",
+    "account": {
+      "title": "Konto",
+      "name": "Name",
+      "email": "E-Mail"
+    },
+    "language": {
+      "title": "Sprache",
+      "interface": "Oberfläche"
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "repeat": "Neues Passwort wiederholen",
+      "submit": "Passwort ändern",
+      "done": "Passwort geändert. Alle anderen Geräte sind abgemeldet."
+    },
+    "twoFactor": {
+      "title": "Zwei-Faktor-Anmeldung",
+      "active": "Aktiv",
+      "description": "Jede Anmeldung braucht einen Code aus der Authenticator-App.",
+      "password": "Passwort zur Bestätigung",
+      "regenerate": "Neue Backup-Codes",
+      "regenerateHint": "Erzeugt zehn neue Codes. Die bisherigen werden ungültig.",
+      "newCodes": "Neue Backup-Codes. Jetzt sichern, sie werden nur einmal angezeigt.",
+      "reset": "Authenticator wechseln",
+      "resetHint": "Schaltet die Zwei-Faktor-Anmeldung ab. Danach richtest du sie mit dem neuen Gerät sofort neu ein."
+    },
+    "sessions": {
+      "title": "Aktive Sitzungen",
+      "current": "Dieses Gerät",
+      "lastActive": "Angemeldet {created}, aktiv bis {expires}",
+      "revoke": "Abmelden",
+      "revokeOthers": "Alle anderen abmelden",
+      "unknownDevice": "Unbekanntes Gerät"
+    },
+    "connections": {
+      "title": "Verbindungen",
+      "intro": "Zugangsdaten liegen nur in der Server-Umgebung. Hier steht, ob sie gesetzt sind.",
+      "lexware": "Lexware Office",
+      "claude": "Claude API",
+      "email": "E-Mail (SMTP)",
+      "connected": "Verbunden",
+      "notConnected": "Nicht verbunden"
+    }
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden.",
+    "body": "Diese Adresse gibt es in MDK OS nicht.",
+    "cta": "Zu den Zeiten"
+  }
+}

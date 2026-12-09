@@ -1,0 +1,250 @@
+/*
+ * MDK OS design tokens.
+ *
+ * The @theme block is copied from the website (homepage/app/globals.css) so the
+ * app looks like the logged-in side of marcelkueck.dev. When the website's new
+ * design lands, updating this one file restyles the app.
+ *
+ * Tool-specific additions are marked "tool:" and kept below the website tokens.
+ */
+
+@theme {
+  --color-bg-primary: #0a0e1a;
+  --color-bg-secondary: #0e1322;
+  --color-bg-tertiary: #151b2e;
+  --color-bg-elevated: #1a2137;
+  --color-text-primary: #f4f5f7;
+  --color-text-secondary: #a4acbb;
+  --color-text-tertiary: #7d8597;
+  --color-accent: #ff3b3b;
+  --color-accent-hover: #ff5a5a;
+  --color-border: #1d2436;
+  --color-border-strong: #2a3349;
+  --color-blueprint: #5b7bd5;
+  --color-button-bg: #f4f5f7;
+  --color-button-text: #0a0e1a;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  --radius-card: 16px;
+  --radius-image: 20px;
+
+  /* tool: status colours for flags. Red stays reserved for the running timer
+     and the one primary action per screen. */
+  --color-warning: #e8a33d;
+  --color-success: #3ccf91;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--color-bg-primary);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* tool: 15 px body text instead of the website's 17 px, tighter leading. */
+  body {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  /* Native pickers follow the dark scheme. */
+  input[type="date"],
+  input[type="time"] {
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  /* The red accent words in headlines: a serif italic, like a redline
+     annotation on a technical drawing. */
+  .accent-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em;
+    letter-spacing: -0.01em;
+    color: var(--color-accent);
+  }
+
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* tool: durations and amounts. Geist Mono with tabular figures, so columns
+     of numbers line up. Right alignment is applied where the layout needs it. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Blueprint grid: only on the login page and in empty states. */
+  .blueprint-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--color-blueprint) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-blueprint) 9%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .blueprint-fade {
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 25%, transparent 75%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 25%, transparent 75%);
+  }
+
+  .blueprint-fine {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--color-blueprint) 8%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-blueprint) 8%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .text-link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-text-tertiary);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s ease, color 0.2s ease;
+  }
+  .text-link:hover {
+    color: var(--color-text-primary);
+    text-decoration-color: var(--color-accent);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    transform: translateY(-150%);
+    background: var(--color-text-primary);
+    color: var(--color-bg-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    z-index: 100;
+    transition: transform 0.2s ease;
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
+  /* tool: form fields. Quiet by default, the border lights up on focus. */
+  .field {
+    width: 100%;
+    min-width: 0;
+    border-radius: 0.625rem;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .field::placeholder {
+    color: var(--color-text-tertiary);
+  }
+  .field:hover {
+    border-color: color-mix(in srgb, var(--color-text-tertiary) 60%, var(--color-border-strong));
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-text-secondary);
+  }
+  .field:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-warning);
+  }
+
+  /* tool: in-place editable cells look like text until hovered or focused. */
+  .inline-field {
+    min-width: 0;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: inherit;
+    padding: 0.25rem 0.5rem;
+    font: inherit;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .inline-field::placeholder {
+    color: var(--color-text-tertiary);
+  }
+  .inline-field:hover:not(:disabled) {
+    border-color: var(--color-border-strong);
+  }
+  .inline-field:focus {
+    outline: none;
+    border-color: var(--color-text-secondary);
+    background-color: var(--color-bg-primary);
+  }
+  .inline-field:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
